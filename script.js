@@ -265,6 +265,18 @@
     });
   })();
 
+  /* ---------- tela fixa: bloqueia zoom (pinça, Ctrl+roda, Ctrl +/-) e seleção/arraste ---------- */
+  (function () {
+    const stop = e => e.preventDefault();
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, stop));
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    let lt = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lt < 320) e.preventDefault(); lt = n; }, { passive: false });
+    addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+    addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '=', '-', '_', '0'].includes(e.key)) e.preventDefault(); });
+    document.addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('input,textarea')) e.preventDefault(); });
+    document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+  })();
+
   /* ---------- reveal ao rolar ---------- */
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }

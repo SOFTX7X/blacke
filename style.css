@@ -369,3 +369,11 @@ nav a.on{color:var(--fg)}nav a.on::after{transform:scaleX(1)}
 .lb-p{left:clamp(8px,2vw,28px)}.lb-nx{right:clamp(8px,2vw,28px)}
 .lb-c{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:.8rem;letter-spacing:.2em;color:var(--mute)}
 .lb-open{overflow:hidden}
+
+/* tela fixa: sem zoom por gesto e sem seleção de texto/imagem do navegador */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body,body *{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none;user-drag:none}
+::selection{background:transparent;color:inherit}
