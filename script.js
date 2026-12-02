@@ -12,6 +12,8 @@
   const cl = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
   const body = document.body;
   let startTyping = () => {};
+  /* nível de qualidade: 0 = tudo, 1 = alivia, 2 = mínimo. Ajustado sozinho. */
+  const Q = { level: 0 };
 
   /* ===================================================================
      0. CAMADAS DE FUNDO (injetadas por JS — o HTML gerado não muda)
@@ -27,19 +29,43 @@
   }
 
   /* ===================================================================
-     2. TÍTULOS DE SEÇÃO: split por palavra
+     2. TÍTULOS: quebra em palavras e letras para entrarem uma a uma
      =================================================================== */
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+  /* h2 das seções: cada letra sobe de dentro de uma máscara */
   $$('.sec-head h2').forEach(h => {
+    let li = 0;
+    const wrap = txt => txt.split('').map(ch =>
+      ch === ' ' ? ' ' : `<span class="lm" style="--li:${li++}"><i>${esc(ch)}</i></span>`).join('');
     const out = [];
-    let wi = 0;
     [...h.childNodes].forEach(node => {
       if (node.nodeType === 3) {
         node.textContent.split(/(\s+)/).forEach(t => {
           if (!t.trim()) { out.push(t); return; }
-          out.push(`<span class="w" style="--wi:${wi++}"><i>${t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</i></span>`);
+          out.push(`<span class="w">${wrap(t)}</span>`);
         });
       } else if (node.nodeType === 1) {
-        out.push(`<span class="w" style="--wi:${wi++}"><i>${node.outerHTML}</i></span>`);
+        const inner = wrap(node.textContent);
+        const tag = node.cloneNode(false);
+        tag.innerHTML = inner;
+        out.push(`<span class="w">${tag.outerHTML}</span>`);
+      }
+    });
+    h.innerHTML = out.join('');
+  });
+
+  /* nome dos projetos: letras caem girando (preserva as quebras de linha) */
+  $$('.proj h3').forEach(h => {
+    let li = 0;
+    const out = [];
+    [...h.childNodes].forEach(node => {
+      if (node.nodeType === 3) {
+        out.push(node.textContent.split('').map(ch =>
+          ch === ' ' ? '<span class="l" style="--li:' + (li++) + '">&nbsp;</span>'
+                     : `<span class="l" style="--li:${li++}">${esc(ch)}</span>`).join(''));
+      } else if (node.nodeType === 1) {
+        out.push(node.outerHTML);
       }
     });
     h.innerHTML = out.join('');
@@ -56,71 +82,26 @@
     const ctx = cv.getContext('2d', { alpha: true });
     const mouse = { x: -999, y: -999 };
     let W = 0, H = 0, dpr = 1, pts = [], stars = [];
-    let glow = null, overlay = null, atmo = null, actx = null, AS = .34;
-    let HZ = 0, DEPTH = 0, vgrad = null, sweepY = 0;
-
-    /* mancha radial pré-renderizada */
-    function sprite(size, stops) {
-      const c = document.createElement('canvas');
-      c.width = c.height = size;
-      const g = c.getContext('2d');
-      const rg = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      stops.forEach(([o, col]) => rg.addColorStop(o, col));
-      g.fillStyle = rg; g.fillRect(0, 0, size, size);
-      return c;
-    }
-
-    const BLOBS = [
-      { col: '139,92,246', a: .62, r: .62, x: .12, y: .10, ax: .20, ay: .12, sp: .041, ph: 0 },
-      { col: '196,181,253', a: .52, r: .52, x: .86, y: .36, ax: -.18, ay: .14, sp: .033, ph: 2.1 },
-      { col: '103,232,249', a: .30, r: .46, x: .44, y: .92, ax: .12, ay: -.20, sp: .026, ph: 4.2 }
-    ];
-    BLOBS.forEach(b => {
-      b.s = sprite(192, [[0, `rgba(${b.col},${b.a})`], [.34, `rgba(${b.col},${b.a * .42})`], [1, `rgba(${b.col},0)`]]);
-    });
-
-    /* camada parada: grão + scanlines + vinheta, em pixels do aparelho */
-    function makeOverlay() {
-      const c = document.createElement('canvas');
-      c.width = cv.width; c.height = cv.height;
-      const g = c.getContext('2d');
-      const w = c.width, h = c.height;
-      /* grão */
-      const nz = document.createElement('canvas'); nz.width = nz.height = 96;
-      const ng = nz.getContext('2d'), id = ng.createImageData(96, 96);
-      for (let i = 0; i < id.data.length; i += 4) {
-        const v = (Math.random() * 255) | 0;
-        id.data[i] = id.data[i + 1] = id.data[i + 2] = v;
-        id.data[i + 3] = 13;
-      }
-      ng.putImageData(id, 0, 0);
-      g.fillStyle = g.createPattern(nz, 'repeat'); g.fillRect(0, 0, w, h);
-      /* scanlines */
-      g.fillStyle = 'rgba(255,255,255,.045)';
-      const step = Math.max(2, Math.round(3 * dpr));
-      for (let y = 0; y < h; y += step) g.fillRect(0, y, w, Math.max(1, dpr | 0));
-      /* brilho de topo + vinheta */
-      const tg = g.createLinearGradient(0, 0, 0, h * .5);
-      tg.addColorStop(0, 'rgba(196,181,253,.055)'); tg.addColorStop(1, 'rgba(196,181,253,0)');
-      g.fillStyle = tg; g.fillRect(0, 0, w, h * .5);
-      const vg = g.createRadialGradient(w / 2, h * .4, Math.min(w, h) * .26, w / 2, h * .4, Math.max(w, h) * .78);
-      vg.addColorStop(0, 'rgba(7,7,12,0)'); vg.addColorStop(.62, 'rgba(7,7,12,.45)'); vg.addColorStop(1, 'rgba(7,7,12,.9)');
-      g.fillStyle = vg; g.fillRect(0, 0, w, h);
-      return c;
-    }
+    let glow = null;
+    let HZ = 0, DEPTH = 0, vgrad = null;
 
     function resize() {
-      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      dpr = Math.min(devicePixelRatio || 1, 1.5) * (small.matches ? 1 : .8);
       W = innerWidth; H = innerHeight;
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      atmo = atmo || document.createElement('canvas');
-      atmo.width = Math.max(2, Math.round(cv.width * AS));
-      atmo.height = Math.max(2, Math.round(cv.height * AS));
-      actx = atmo.getContext('2d');
-      overlay = makeOverlay();
-      if (!glow) glow = sprite(44, [[0, 'rgba(230,224,255,1)'], [.3, 'rgba(196,181,253,.42)'], [1, 'rgba(196,181,253,0)']]);
+      if (!glow) {
+        const gs = 44, gc = document.createElement('canvas');
+        gc.width = gc.height = gs;
+        const gg = gc.getContext('2d');
+        const rg = gg.createRadialGradient(gs / 2, gs / 2, 0, gs / 2, gs / 2, gs / 2);
+        rg.addColorStop(0, 'rgba(230,224,255,1)');
+        rg.addColorStop(.3, 'rgba(196,181,253,.42)');
+        rg.addColorStop(1, 'rgba(196,181,253,0)');
+        gg.fillStyle = rg; gg.fillRect(0, 0, gs, gs);
+        glow = gc;
+      }
 
       HZ = Math.round(H * .74); DEPTH = H - HZ;
       vgrad = ctx.createLinearGradient(0, HZ, 0, H);
@@ -128,45 +109,34 @@
       vgrad.addColorStop(.35, 'rgba(196,181,253,.16)');
       vgrad.addColorStop(1, 'rgba(196,181,253,.5)');
 
-      const cap = small.matches ? 28 : 58;
-      const n = Math.min(cap, Math.floor((W * H) / 22000));
+      const cap = small.matches ? 20 : 36;
+      const n = Math.min(cap, Math.floor((W * H) / 26000));
       pts = Array.from({ length: n }, () => ({
         x: Math.random() * W, y: Math.random() * H,
         vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32,
         r: Math.random() * 1.4 + .7, b: .5 + Math.random() * .5, ph: Math.random() * 6.283
       }));
-      const sn = small.matches ? 24 : 56;
+      const sn = small.matches ? 18 : 44;
       stars = Array.from({ length: sn }, () => ({
         x: Math.random() * W, y: Math.random() * H,
         r: Math.random() * 1.1 + .4, sp: .5 + Math.random() * 1.4, ph: Math.random() * 6.283
       }));
     }
 
-    const LINK = 126;
-    const STEP = 1000 / 32;          /* o fundo roda a ~32 fps: sobra CPU para a rolagem */
+    const LINK = 104;
+    const STEP = 1000 / 24;          /* o fundo roda a ~32 fps: sobra CPU para a rolagem */
     let t = 0, prev = 0;
 
     function draw() {
-      const aw = atmo.width, ah = atmo.height;
-
-      /* 1. aurora, em buffer reduzido e depois ampliada numa tacada */
-      actx.clearRect(0, 0, aw, ah);
-      for (const b of BLOBS) {
-        const s = Math.max(aw, ah) * b.r;
-        const x = (b.x + Math.sin(t * b.sp + b.ph) * b.ax) * aw - s / 2;
-        const y = (b.y + Math.cos(t * b.sp * .8 + b.ph) * b.ay) * ah - s / 2;
-        actx.drawImage(b.s, x, y, s, s);
-      }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(atmo, 0, 0, cv.width, cv.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      /* 2. piso neon em perspectiva */
+      /* 1. piso neon em perspectiva */
       const off = (t * (small.matches ? .8 : 1.1)) % 1;
       const K = DEPTH * 1.6;
       ctx.lineWidth = 1;
-      for (let i = 0; i < 34; i++) {
+      for (let i = 0; i < 22; i++) {
         const z = i + off + .6;
         const y = HZ + K / z;
         if (y > H + 2) continue;
@@ -174,7 +144,7 @@
         ctx.strokeStyle = `rgba(196,181,253,${(Math.min(1, (y - HZ) / DEPTH) * .46).toFixed(3)})`;
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
       }
-      const cols = small.matches ? 10 : 16, gap = (W * 2.4) / (cols * 2);
+      const cols = small.matches ? 9 : 12, gap = (W * 2.4) / (cols * 2);
       ctx.strokeStyle = vgrad;
       ctx.beginPath();
       for (let j = -cols; j <= cols; j++) { ctx.moveTo(W / 2, HZ); ctx.lineTo(W / 2 + j * gap, H); }
@@ -211,7 +181,7 @@
         const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
         if (d < 150 && d > .01) { p.x += dx / d * 1.8; p.y += dy / d * 1.8; }
       }
-      for (let i = 0; i < pts.length; i++) {
+      if (!Q.level) for (let i = 0; i < pts.length; i++) {
         const a = pts[i];
         for (let j = i + 1; j < pts.length; j++) {
           const b2 = pts[j], dx = a.x - b2.x, dy = a.y - b2.y;
@@ -232,28 +202,17 @@
         ctx.drawImage(glow, p.x - s / 2, p.y - s / 2, s, s);
       }
 
-      /* 6. varredura que desce pela tela */
-      sweepY = ((t * 9) % (H + 420)) - 300;
-      const sg = ctx.createLinearGradient(0, sweepY, 0, sweepY + 300);
-      sg.addColorStop(0, 'rgba(196,181,253,0)');
-      sg.addColorStop(.5, 'rgba(196,181,253,.055)');
-      sg.addColorStop(1, 'rgba(196,181,253,0)');
-      ctx.globalAlpha = 1; ctx.fillStyle = sg;
-      ctx.fillRect(0, sweepY, W, 300);
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
 
       ctx.fillStyle = '#efeaff';
       for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r * .85, 0, 6.283); ctx.fill(); }
-
-      /* 7. grão + scanlines + vinheta, de uma vez */
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(overlay, 0, 0);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
     function loop(now) {
       requestAnimationFrame(loop);
-      if (document.hidden || now - prev < STEP) return;
+      if (document.hidden || Q.level > 1) return;
+      if (now - prev < (Q.level ? 1000 / 14 : STEP)) return;
       t += (now - prev) / 1000;
       prev = now;
       draw();
@@ -474,15 +433,34 @@
     el.style.setProperty(prop, val);
   }
 
+  /* ------------------------------------------------------------------
+     Um quadro = primeiro TODAS as leituras, depois TODAS as escritas.
+     Intercalar as duas coisas obriga o navegador a refazer o layout a
+     cada linha, e é isso que faz a rolagem travar.
+     ------------------------------------------------------------------ */
+  let docH = 0, heroRun = 1, mqHalf = 1;
+  function measure() {
+    docH = Math.max(1, root.scrollHeight - innerHeight);
+    heroRun = heroSec ? Math.max(1, heroSec.offsetHeight - innerHeight) : 1;
+    mqHalf = mqTrack ? (mqTrack.scrollWidth / 2 || 1) : 1;
+  }
+
   function frame() {
     ticking = false;
     const y = scrollY, vh = innerHeight;
-    const max = root.scrollHeight - vh;
     const dy = y - lastY; lastY = y;
     vel += (dy - vel) * .22;
 
-    /* barra + anel de progresso */
-    const p = max > 0 ? cl(y / max) : 0;
+    /* ---------- LEITURA ---------- */
+    const rWin = wins.map(w => w.getBoundingClientRect());
+    const rProj = projs.map(p => p.getBoundingClientRect());
+    const rHead = heads.map(h => h.getBoundingClientRect());
+    const rSoc = socs.map(s => s.getBoundingClientRect());
+    const rLead = leadEl ? leadEl.getBoundingClientRect() : null;
+    const rFoot = footEl ? footEl.getBoundingClientRect() : null;
+
+    /* ---------- ESCRITA ---------- */
+    const p = cl(y / docH);
     if (barEl) barEl.style.transform = `scaleX(${p.toFixed(4)})`;
     if (topRing) topRing.style.setProperty('--p', p.toFixed(4));
     body.classList.toggle('deep', y > vh * .9);
@@ -490,98 +468,89 @@
 
     if (reduce) return;
 
-    /* cabeçalho esconde ao descer */
     if (!jumping) {
       if (y > 240 && dy > 3) body.classList.add('nav-hide');
       else if (dy < -3 || y < 240) body.classList.remove('nav-hide');
     }
 
-    /* ---- hero fixado: encolhe e some ao longo do próprio trecho ---- */
-    if (heroIn && heroSec) {
-      const run = Math.max(1, heroSec.offsetHeight - vh);
-      /* segura o hero inteiro no comeco e so depois comeca a sumir */
-      const p0 = cl(y / run);
-      setVar(heroIn, '--hp', cl((p0 - .12) / .88).toFixed(3));
-    }
+    /* hero fixado: segura e depois some, acabando junto com a seção */
+    if (heroIn) setVar(heroIn, '--hp', cl((cl(y / heroRun) - .12) / .88).toFixed(3));
 
-    /* ---- inclinação por velocidade (só nos blocos, nunca na página) ---- */
-    const sk = small.matches ? 0 : (cl(vel / 80, -1, 1) * 1.5);
-    const skv = sk.toFixed(3) + 'deg';
+    /* inclinação por velocidade, só nos blocos */
+    const skv = (small.matches ? 0 : cl(vel / 80, -1, 1) * 1.5).toFixed(3) + 'deg';
 
-    /* ---- faixa: anda com o tempo e com a rolagem ---- */
+    /* faixa: anda com o tempo e com a rolagem */
     if (mqTrack) {
-      const half = mqTrack.scrollWidth / 2 || 1;
-      mqOff = ((mqOff + 0.55 + dy * 0.55) % half + half) % half;
+      mqOff = ((mqOff + .55 + dy * .55) % mqHalf + mqHalf) % mqHalf;
       mqTrack.style.transform = `translate3d(${-mqOff.toFixed(1)}px,0,0)`;
     }
     if (mqBox) setVar(mqBox, '--sk', skv);
 
-    /* ---- janelas: parallax vertical ---- */
-    for (const w of wins) {
-      const r = w.getBoundingClientRect();
+    for (let i = 0; i < wins.length; i++) {
+      const r = rWin[i];
       if (r.bottom < -140 || r.top > vh + 140) continue;
-      setVar(w, '--py', (centerK(r, vh, 1) * -34).toFixed(1) + 'px');
+      setVar(wins[i], '--py', (centerK(r, vh, 1) * -34).toFixed(1) + 'px');
     }
 
-    /* ---- projetos: giram em 3D, deslizam dos lados e somem ao sair ---- */
     const d = small.matches ? 46 : 230;
-    projs.forEach((pr, i) => {
-      const r = pr.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > vh + 120) return;
+    for (let i = 0; i < projs.length; i++) {
+      const r = rProj[i], pr = projs[i];
+      if (r.bottom < -120 || r.top > vh + 120) continue;
       const side = i % 2 ? 1 : -1;
       const k = Math.min(cl((vh - r.top) / (vh * .62)), cl(r.bottom / (vh * .42)));
-      const c = centerK(r, vh, .95);
-      const ac = Math.abs(c);
+      const c = centerK(r, vh, .95), ac = Math.abs(c);
       setVar(pr, '--k', k.toFixed(3));
       setVar(pr, '--dx', (side * d) + 'px');
       setVar(pr, '--tw', (side * -2.4) + 'deg');
       setVar(pr, '--sw', (side * -26) + 'deg');
       setVar(pr, '--rot', (-c * 11).toFixed(2) + 'deg');
       setVar(pr, '--py2', (c * -58).toFixed(1) + 'px');
-      setVar(pr, '--sc2', (1 - ac * .11).toFixed(3));
-      setVar(pr, '--op2', (1 - ac * .55).toFixed(3));
-      setVar(pr, '--sk', skv);
-      const big = pr.querySelector('.bignum');
-      if (big) setVar(big, '--bn', (c * 52).toFixed(1) + 'px');
-      const win = pr.querySelector('.win');
-      if (win) setVar(win, '--cp', k < .995 ? `inset(0 ${((1 - k) * 32).toFixed(1)}% 0 0)` : 'none');
-      const im = pr.querySelector('.win-body > img:not(.mark)');
-      if (im) setVar(im, '--ipy', (c * 34).toFixed(1) + 'px');
-    });
-
-    /* ---- títulos de seção: deslizam de lado ---- */
-    heads.forEach((h, i) => {
-      const r = h.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > vh + 120) return;
-      const c = centerK(r, vh, 1.1);
-      setVar(h, '--sk', skv);
-      const t = h.querySelector('h2');
-      if (t) setVar(t, '--hx', (c * (small.matches ? 26 : 70)).toFixed(1) + 'px');
-    });
-
-    /* ---- texto e ícones do contato ---- */
-    if (leadEl) {
-      const r = leadEl.getBoundingClientRect();
-      if (r.bottom > -120 && r.top < vh + 120) {
-        setVar(leadEl, '--ly', (centerK(r, vh, 1.1) * 34).toFixed(1) + 'px');
+      if (!Q.level) {
+        setVar(pr, '--sc2', (1 - ac * .11).toFixed(3));
+        setVar(pr, '--op2', (1 - ac * .55).toFixed(3));
+        setVar(pr, '--sk', skv);
       }
+      if (pr._big) setVar(pr._big, '--bn', (c * 52).toFixed(1) + 'px');
+      if (pr._img) setVar(pr._img, '--ipy', (c * 34).toFixed(1) + 'px');
     }
-    socs.forEach((s, i) => {
-      const r = s.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > vh + 120) return;
+
+    const hx = small.matches ? 26 : 70;
+    for (let i = 0; i < heads.length; i++) {
+      const r = rHead[i], h = heads[i];
+      if (r.bottom < -120 || r.top > vh + 120) continue;
+      setVar(h, '--sk', skv);
+      if (h._h2) setVar(h._h2, '--hx', (centerK(r, vh, 1.1) * hx).toFixed(1) + 'px');
+    }
+
+    if (rLead && rLead.bottom > -120 && rLead.top < vh + 120) {
+      setVar(leadEl, '--ly', (centerK(rLead, vh, 1.1) * 34).toFixed(1) + 'px');
+    }
+    for (let i = 0; i < socs.length; i++) {
+      const r = rSoc[i];
+      if (r.bottom < -120 || r.top > vh + 120) continue;
       const c = centerK(r, vh, 1.1);
-      setVar(s, '--sy', (c * (38 + i * 14)).toFixed(1) + 'px');
-      setVar(s, '--srot', (c * -16).toFixed(1) + 'deg');
-    });
-    if (footEl) {
-      const r = footEl.getBoundingClientRect();
-      if (r.top < vh + 120) setVar(footEl, '--fy', (centerK(r, vh, 1.2) * 44).toFixed(1) + 'px');
+      setVar(socs[i], '--sy', (c * (38 + i * 14)).toFixed(1) + 'px');
+      setVar(socs[i], '--srot', (c * -16).toFixed(1) + 'deg');
+    }
+    if (rFoot && rFoot.top < vh + 120) {
+      setVar(footEl, '--fy', (centerK(rFoot, vh, 1.2) * 44).toFixed(1) + 'px');
     }
   }
+
+  projs.forEach(p => {
+    p._big = p.querySelector('.bignum');
+    p._img = p.querySelector('.win-body > img:not(.mark)');
+  });
+  heads.forEach(h => { h._h2 = h.querySelector('h2'); });
+
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', req, { passive: true });
-  addEventListener('resize', req);
-  frame();
+  let mt = 0;
+  addEventListener('resize', () => { clearTimeout(mt); mt = setTimeout(() => { measure(); req(); }, 120); });
+  /* o tamanho da página muda quando as imagens carregam */
+  addEventListener('load', () => { measure(); req(); });
+  setTimeout(() => { measure(); req(); }, 1200);
+  measure(); frame();
   /* a faixa continua andando com a página parada, e a inclinação volta a zero */
   if (!reduce) {
     (function idle() {
@@ -589,9 +558,8 @@
       if (document.hidden) return;
       if (!ticking) {
         if (Math.abs(vel) > .05) vel *= .9; else vel = 0;
-        const half = mqTrack ? (mqTrack.scrollWidth / 2 || 1) : 1;
         if (mqTrack) {
-          mqOff = (mqOff + .55) % half;
+          mqOff = (mqOff + .55) % mqHalf;
           mqTrack.style.transform = `translate3d(${-mqOff.toFixed(1)}px,0,0)`;
         }
         const skv = small.matches ? '0deg' : (cl(vel / 80, -1, 1) * 1.5).toFixed(3) + 'deg';
@@ -601,6 +569,38 @@
       }
     })();
   }
+
+  /* ===================================================================
+     9b. QUALIDADE AUTOMÁTICA
+         Mede os quadros durante a rolagem. Se o aparelho não acompanha,
+         desliga o que pesa em vez de deixar o site travando.
+     =================================================================== */
+  if (!reduce) (function () {
+    let watching = false, t0 = 0, last = 0, total = 0, slow = 0;
+    const drop = () => {
+      Q.level++;
+      body.classList.add(Q.level > 1 ? 'lite2' : 'lite');
+      total = slow = 0; t0 = performance.now();
+      if (Q.level > 1) watching = false;
+    };
+    function tick(now) {
+      if (!watching) return;
+      const gap = now - last; last = now;
+      if (gap < 500) { total++; if (gap > 34) slow++; }
+      if (now - t0 > 2600) {
+        if (total > 30 && slow / total > .34) drop();
+        else { watching = false; return; }
+      }
+      requestAnimationFrame(tick);
+    }
+    const kick = () => {
+      if (watching || Q.level > 1) return;
+      watching = true; t0 = last = performance.now(); total = slow = 0;
+      requestAnimationFrame(tick);
+    };
+    addEventListener('scroll', kick, { passive: true, once: false });
+    setTimeout(kick, 2600);
+  })();
 
   /* ===================================================================
      10. MENU: seção atual
