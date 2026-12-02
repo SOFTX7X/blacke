@@ -326,8 +326,8 @@
         const a = Math.random() * 6.283, d = 26 + Math.random() * 46;
         s.className = 'spark';
         s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
-        s.style.setProperty('--sx', (Math.cos(a) * d).toFixed(1) + 'px');
-        s.style.setProperty('--sy', (Math.sin(a) * d).toFixed(1) + 'px');
+        setVar(s, '--sx', (Math.cos(a) * d).toFixed(1) + 'px');
+        setVar(s, '--sy', (Math.sin(a) * d).toFixed(1) + 'px');
         body.append(s);
         setTimeout(() => s.remove(), 650);
       }
@@ -448,12 +448,31 @@
      9. LOOP ÚNICO DE ROLAGEM
      =================================================================== */
   const heroIn = $('.hero-in');
+  const heroSec = $('.hero');
   const barEl = $('.progress');
   const wins = $$('.win');
   const projs = $$('.proj');
+  const heads = $$('.sec-head');
+  const socs = $$('.soc');
+  const leadEl = $('.lead');
+  const footEl = $('footer');
   const mqTrack = $('.mq-track');
+  const mqBox = $('.mq');
   const root = document.documentElement;
-  let lastY = scrollY, vel = 0, ticking = false;
+  let lastY = scrollY, vel = 0, ticking = false, mqOff = 0;
+
+  /* quanto o elemento está longe do centro da tela: -1 (abaixo) a 1 (acima) */
+  const centerK = (r, vh, span) => cl(((r.top + r.height / 2) - vh / 2) / (vh * (span || .9)), -1, 1);
+
+  /* escreve a variável só quando o valor muda: evita recalcular estilo à toa */
+  const vcache = new WeakMap();
+  function setVar(el, prop, val) {
+    let m = vcache.get(el);
+    if (!m) { m = Object.create(null); vcache.set(el, m); }
+    if (m[prop] === val) return;
+    m[prop] = val;
+    el.style.setProperty(prop, val);
+  }
 
   function frame() {
     ticking = false;
@@ -477,42 +496,111 @@
       else if (dy < -3 || y < 240) body.classList.remove('nav-hide');
     }
 
-    /* hero sobe, encolhe e desfoca */
-    if (heroIn) heroIn.style.setProperty('--hp', cl(y / (vh * .85)).toFixed(3));
-
-    /* a faixa acelera conforme a velocidade da rolagem */
-    if (mqTrack && !small.matches) {
-      mqTrack.style.setProperty('--mqs', (1 + Math.abs(cl(vel / 60, -1, 1)) * 2.4).toFixed(2));
+    /* ---- hero fixado: encolhe e some ao longo do próprio trecho ---- */
+    if (heroIn && heroSec) {
+      const run = Math.max(1, heroSec.offsetHeight - vh);
+      /* segura o hero inteiro no comeco e so depois comeca a sumir */
+      const p0 = cl(y / run);
+      setVar(heroIn, '--hp', cl((p0 - .12) / .88).toFixed(3));
     }
 
-    /* parallax das janelas */
+    /* ---- inclinação por velocidade (só nos blocos, nunca na página) ---- */
+    const sk = small.matches ? 0 : (cl(vel / 80, -1, 1) * 1.5);
+    const skv = sk.toFixed(3) + 'deg';
+
+    /* ---- faixa: anda com o tempo e com a rolagem ---- */
+    if (mqTrack) {
+      const half = mqTrack.scrollWidth / 2 || 1;
+      mqOff = ((mqOff + 0.55 + dy * 0.55) % half + half) % half;
+      mqTrack.style.transform = `translate3d(${-mqOff.toFixed(1)}px,0,0)`;
+    }
+    if (mqBox) setVar(mqBox, '--sk', skv);
+
+    /* ---- janelas: parallax vertical ---- */
     for (const w of wins) {
       const r = w.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > vh + 120) continue;
-      const d = cl((r.top + r.height / 2 - vh / 2) / vh, -1, 1);
-      w.style.setProperty('--py', (d * -30).toFixed(1) + 'px');
+      if (r.bottom < -140 || r.top > vh + 140) continue;
+      setVar(w, '--py', (centerK(r, vh, 1) * -34).toFixed(1) + 'px');
     }
 
-    /* cartões entram / saem conforme o sentido */
-    const d = small.matches ? 32 : 120;
+    /* ---- projetos: giram em 3D, deslizam dos lados e somem ao sair ---- */
+    const d = small.matches ? 46 : 230;
     projs.forEach((pr, i) => {
       const r = pr.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > vh + 80) return;
-      const k = Math.min(cl((vh - r.top) / (vh * .6)), cl(r.bottom / (vh * .45)));
-      pr.style.setProperty('--k', k.toFixed(3));
-      pr.style.setProperty('--dx', (i % 2 ? d : -d) + 'px');
+      if (r.bottom < -120 || r.top > vh + 120) return;
+      const side = i % 2 ? 1 : -1;
+      const k = Math.min(cl((vh - r.top) / (vh * .62)), cl(r.bottom / (vh * .42)));
+      const c = centerK(r, vh, .95);
+      const ac = Math.abs(c);
+      setVar(pr, '--k', k.toFixed(3));
+      setVar(pr, '--dx', (side * d) + 'px');
+      setVar(pr, '--tw', (side * -2.4) + 'deg');
+      setVar(pr, '--sw', (side * -26) + 'deg');
+      setVar(pr, '--rot', (-c * 11).toFixed(2) + 'deg');
+      setVar(pr, '--py2', (c * -58).toFixed(1) + 'px');
+      setVar(pr, '--sc2', (1 - ac * .11).toFixed(3));
+      setVar(pr, '--op2', (1 - ac * .55).toFixed(3));
+      setVar(pr, '--sk', skv);
+      const big = pr.querySelector('.bignum');
+      if (big) setVar(big, '--bn', (c * 52).toFixed(1) + 'px');
       const win = pr.querySelector('.win');
-      if (win) win.style.setProperty('--cp', k < .995 ? `inset(0 ${((1 - k) * 32).toFixed(1)}% 0 0)` : 'none');
+      if (win) setVar(win, '--cp', k < .995 ? `inset(0 ${((1 - k) * 32).toFixed(1)}% 0 0)` : 'none');
+      const im = pr.querySelector('.win-body > img:not(.mark)');
+      if (im) setVar(im, '--ipy', (c * 34).toFixed(1) + 'px');
     });
+
+    /* ---- títulos de seção: deslizam de lado ---- */
+    heads.forEach((h, i) => {
+      const r = h.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > vh + 120) return;
+      const c = centerK(r, vh, 1.1);
+      setVar(h, '--sk', skv);
+      const t = h.querySelector('h2');
+      if (t) setVar(t, '--hx', (c * (small.matches ? 26 : 70)).toFixed(1) + 'px');
+    });
+
+    /* ---- texto e ícones do contato ---- */
+    if (leadEl) {
+      const r = leadEl.getBoundingClientRect();
+      if (r.bottom > -120 && r.top < vh + 120) {
+        setVar(leadEl, '--ly', (centerK(r, vh, 1.1) * 34).toFixed(1) + 'px');
+      }
+    }
+    socs.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > vh + 120) return;
+      const c = centerK(r, vh, 1.1);
+      setVar(s, '--sy', (c * (38 + i * 14)).toFixed(1) + 'px');
+      setVar(s, '--srot', (c * -16).toFixed(1) + 'deg');
+    });
+    if (footEl) {
+      const r = footEl.getBoundingClientRect();
+      if (r.top < vh + 120) setVar(footEl, '--fy', (centerK(r, vh, 1.2) * 44).toFixed(1) + 'px');
+    }
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', req, { passive: true });
   addEventListener('resize', req);
   frame();
-  /* zera a inclinação quando a rolagem para */
-  if (!reduce) setInterval(() => {
-    if (Math.abs(vel) > .1) { vel *= .55; req(); }
-  }, 140);
+  /* a faixa continua andando com a página parada, e a inclinação volta a zero */
+  if (!reduce) {
+    (function idle() {
+      requestAnimationFrame(idle);
+      if (document.hidden) return;
+      if (!ticking) {
+        if (Math.abs(vel) > .05) vel *= .9; else vel = 0;
+        const half = mqTrack ? (mqTrack.scrollWidth / 2 || 1) : 1;
+        if (mqTrack) {
+          mqOff = (mqOff + .55) % half;
+          mqTrack.style.transform = `translate3d(${-mqOff.toFixed(1)}px,0,0)`;
+        }
+        const skv = small.matches ? '0deg' : (cl(vel / 80, -1, 1) * 1.5).toFixed(3) + 'deg';
+        if (mqBox) setVar(mqBox, '--sk', skv);
+        projs.forEach(p => setVar(p, '--sk', skv));
+        heads.forEach(h => setVar(h, '--sk', skv));
+      }
+    })();
+  }
 
   /* ===================================================================
      10. MENU: seção atual
@@ -713,8 +801,8 @@
         const r = w.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - .5;
         const y = (e.clientY - r.top) / r.height - .5;
-        w.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg');
-        w.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+        setVar(w, '--ry', (x * 9).toFixed(2) + 'deg');
+        setVar(w, '--rx', (-y * 7).toFixed(2) + 'deg');
         if (bd) {
           const br = bd.getBoundingClientRect();
           bd.style.setProperty('--mx', (((e.clientX - br.left) / br.width) * 100).toFixed(1) + '%');
@@ -722,8 +810,8 @@
         }
       });
       w.addEventListener('pointerleave', () => {
-        w.style.setProperty('--rx', '0deg');
-        w.style.setProperty('--ry', '0deg');
+        setVar(w, '--rx', '0deg');
+        setVar(w, '--ry', '0deg');
       });
     });
 

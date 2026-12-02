@@ -892,3 +892,77 @@ main{transform:none!important}
   .win::after{opacity:.55;inset:6px}
   .win{border-color:#c4b5fd73}
 }
+
+/* =====================================================================
+   v3 — MOVIMENTO DE ROLAGEM
+   Tudo abaixo é dirigido pela posição da rolagem (vars no frame()).
+   Usa translate/rotate/scale separados para não brigar com o transform
+   de hover, e deixa o transform livre para o skew por velocidade.
+   ===================================================================== */
+
+/* ---- 1. HERO FIXADO: fica preso, encolhe e some ---- */
+.hero{display:block;min-height:165vh;padding:0}
+.hero-in{position:sticky;top:0;min-height:100svh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:108px 20px 44px;
+  transform:none;filter:none;will-change:transform,opacity;
+  translate:0 calc(var(--hp,0) * -70px);
+  scale:calc(1 - var(--hp,0) * .22);
+  opacity:calc(1 - var(--hp,0) * 1.08)}
+@media (max-width:860px){.hero{min-height:155vh}.hero-in{padding-top:92px}}
+
+/* ---- 2. PROJETOS: entram girando em 3D e saem sumindo ---- */
+.list{perspective:1500px;perspective-origin:50% 42%}
+.proj{opacity:var(--op2,1);transform:skewY(var(--sk,0deg));
+  translate:0 var(--py2,0px);
+  rotate:1 0 0 var(--rot,0deg);
+  scale:var(--sc2,1);
+  will-change:transform,translate,rotate,scale,opacity}
+.proj.reveal{opacity:var(--op2,1)}
+
+/* deslocamento lateral bem maior */
+.proj-info{transform:translate3d(calc((1 - var(--k,1)) * var(--dx,0px)),0,0) rotate(calc((1 - var(--k,1)) * var(--tw,0deg)))}
+.win{transform:translateY(var(--py,0px)) translateX(calc((1 - var(--k,1)) * var(--dx,0px) * -.8))
+  scale(calc(.78 + .22 * var(--k,1)))
+  perspective(1200px)
+  rotateY(calc(var(--ry,0deg) + (1 - var(--k,1)) * var(--sw,0deg)))
+  rotateX(var(--rx,0deg))}
+
+/* ---- 3. PARALLAX DENTRO DA JANELA: a imagem anda mais devagar ---- */
+.win-body>img:not(.mark){transform:translate3d(0,var(--ipy,0px),0) scale(1.18);
+  transition:clip-path 1.3s .35s var(--eo),opacity .28s;will-change:transform}
+.proj:hover .win-body>img:not(.mark){transform:translate3d(0,var(--ipy,0px),0) scale(1.24)}
+.win-body.contain>img.bk{transform:none!important}
+
+/* ---- 4. NÚMEROS GRANDES: sobem contra a rolagem ---- */
+.bignum{translate:0 var(--bn,0px)}
+
+/* ---- 5. TÍTULOS DE SEÇÃO: deslizam de lado conforme a rolagem ---- */
+.sec-head{transform:skewY(var(--sk,0deg))}
+.sec-head h2{translate:var(--hx,0px) 0;will-change:translate}
+.sec-head .count{translate:calc(var(--hx,0px) * -1.4) 0}
+
+/* ---- 6. CONTATO: ícones sobem escalonados ---- */
+.socials{perspective:900px}
+.soc{translate:0 var(--sy,0px);rotate:1 0 0 var(--srot,0deg)}
+.soc:nth-child(1){--sd:0}.soc:nth-child(2){--sd:1}.soc:nth-child(3){--sd:2}.soc:nth-child(4){--sd:3}
+.lead{translate:0 calc(var(--ly,0px))}
+
+/* ---- 7. FAIXA: anda junto com a rolagem (ida e volta) ---- */
+.mq-track{animation:none}
+.mq{transform:skewY(calc(var(--sk,0deg) * -.6))}
+
+/* ---- 8. RODAPÉ ---- */
+footer{translate:0 calc(var(--fy,0px))}
+
+@media (prefers-reduced-motion:reduce){
+  .hero{min-height:0;display:flex;padding:110px 20px 40px}
+  .hero-in{position:static;translate:none;scale:none;opacity:1}
+  .proj,.sec-head,.mq,.soc,.bignum,.lead,footer,.sec-head h2{translate:none!important;rotate:none!important;scale:none!important;transform:none!important;opacity:1!important}
+  .mq-track{animation:mqmove 55s linear infinite}
+  .win-body>img:not(.mark){transform:none}
+}
+
+/* v3.1 — o hero some exatamente no fim do próprio trecho, sem tela vazia */
+.hero{min-height:158vh}
+.hero-in{opacity:calc(1 - var(--hp,0) * 1)}
+@media (max-width:860px){.hero{min-height:126vh}}
