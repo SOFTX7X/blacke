@@ -55,15 +55,21 @@
     h.innerHTML = out.join('');
   });
 
-  /* nome dos projetos: letras caem girando (preserva as quebras de linha) */
+  /* nome dos projetos: letras caem girando.
+     Cada palavra vira um bloco próprio, senão o navegador quebra a linha
+     no meio da palavra (as letras são inline-block). */
   $$('.proj h3').forEach(h => {
     let li = 0;
     const out = [];
     [...h.childNodes].forEach(node => {
       if (node.nodeType === 3) {
-        out.push(node.textContent.split('').map(ch =>
-          ch === ' ' ? '<span class="l" style="--li:' + (li++) + '">&nbsp;</span>'
-                     : `<span class="l" style="--li:${li++}">${esc(ch)}</span>`).join(''));
+        node.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (!part.trim()) { out.push(part.replace(/\s/g, ' ')); return; }
+          const letters = part.split('').map(ch =>
+            `<span class="l" style="--li:${li++}">${esc(ch)}</span>`).join('');
+          out.push(`<span class="wd">${letters}</span>`);
+        });
       } else if (node.nodeType === 1) {
         out.push(node.outerHTML);
       }
@@ -73,7 +79,7 @@
 
   /* ===================================================================
      3. ATMOSFERA EM UM ÚNICO CANVAS
-        aurora + piso neon + estrelas + partículas + scanlines + vinheta.
+        estrelas em camadas, meteoros e poeira luminosa.
         Empilhar várias camadas fixas em tela cheia é o que mais pesa na
         rolagem, então tudo é desenhado aqui e composto de uma vez só.
      =================================================================== */
@@ -83,7 +89,7 @@
     const mouse = { x: -999, y: -999 };
     let W = 0, H = 0, dpr = 1, pts = [], stars = [];
     let glow = null;
-    let HZ = 0, DEPTH = 0, vgrad = null;
+    let shots = [], curY = 0;
 
     function resize() {
       dpr = Math.min(devicePixelRatio || 1, 1.5) * (small.matches ? 1 : .8);
@@ -103,12 +109,6 @@
         glow = gc;
       }
 
-      HZ = Math.round(H * .74); DEPTH = H - HZ;
-      vgrad = ctx.createLinearGradient(0, HZ, 0, H);
-      vgrad.addColorStop(0, 'rgba(196,181,253,0)');
-      vgrad.addColorStop(.35, 'rgba(196,181,253,.16)');
-      vgrad.addColorStop(1, 'rgba(196,181,253,.5)');
-
       const cap = small.matches ? 20 : 36;
       const n = Math.min(cap, Math.floor((W * H) / 26000));
       pts = Array.from({ length: n }, () => ({
@@ -116,11 +116,20 @@
         vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32,
         r: Math.random() * 1.4 + .7, b: .5 + Math.random() * .5, ph: Math.random() * 6.283
       }));
-      const sn = small.matches ? 18 : 44;
-      stars = Array.from({ length: sn }, () => ({
-        x: Math.random() * W, y: Math.random() * H,
-        r: Math.random() * 1.1 + .4, sp: .5 + Math.random() * 1.4, ph: Math.random() * 6.283
-      }));
+      const sn = small.matches ? 64 : 115;
+      stars = Array.from({ length: sn }, () => {
+        const layer = Math.random();
+        const deep = layer < .55 ? 0 : layer < .85 ? 1 : 2;   /* 0 = longe, 2 = perto */
+        return {
+          x: Math.random() * W, y: Math.random() * H,
+          r: [.5, .9, 1.5][deep] * (.7 + Math.random() * .7),
+          a: [.32, .55, .9][deep],
+          par: [.04, .12, .26][deep],
+          sp: .4 + Math.random() * 1.3, ph: Math.random() * 6.283,
+          big: deep === 2
+        };
+      });
+      shots = [];
     }
 
     const LINK = 104;
@@ -132,67 +141,61 @@
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      /* 1. piso neon em perspectiva */
-      const off = (t * (small.matches ? .8 : 1.1)) % 1;
-      const K = DEPTH * 1.6;
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 22; i++) {
-        const z = i + off + .6;
-        const y = HZ + K / z;
-        if (y > H + 2) continue;
-        if (y < HZ + .5) break;
-        ctx.strokeStyle = `rgba(196,181,253,${(Math.min(1, (y - HZ) / DEPTH) * .46).toFixed(3)})`;
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
-      const cols = small.matches ? 9 : 12, gap = (W * 2.4) / (cols * 2);
-      ctx.strokeStyle = vgrad;
-      ctx.beginPath();
-      for (let j = -cols; j <= cols; j++) { ctx.moveTo(W / 2, HZ); ctx.lineTo(W / 2 + j * gap, H); }
-      ctx.stroke();
-
-      /* 3. linha de horizonte acesa */
-      const hb = 1 + Math.sin(t * .9) * .3;
+      /* 1. estrelas em três profundidades, com parallax de rolagem.
+            Em dois passos: todos os halos juntos, depois todos os pontos.
+            Alternar o modo de composição por estrela custa caro. */
       ctx.globalCompositeOperation = 'lighter';
-      for (const [lw, a] of [[24, .03], [8, .06], [2.2, .2]]) {
-        ctx.lineWidth = lw;
-        ctx.strokeStyle = `rgba(196,181,253,${(a * hb).toFixed(3)})`;
-        ctx.beginPath(); ctx.moveTo(0, HZ); ctx.lineTo(W, HZ); ctx.stroke();
-      }
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = `rgba(255,255,255,${(.26 * hb).toFixed(3)})`;
-      ctx.beginPath(); ctx.moveTo(W * .06, HZ); ctx.lineTo(W * .94, HZ); ctx.stroke();
-      ctx.globalCompositeOperation = 'source-over';
-
-      /* 4. estrelas */
-      ctx.fillStyle = '#ffffff';
       for (const s of stars) {
-        const a = .18 + Math.sin(t * s.sp + s.ph) * .42;
-        if (a <= 0) continue;
-        ctx.globalAlpha = a;
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+        if (!s.big) continue;
+        const y = ((s.y - curY * s.par) % H + H) % H;
+        const tw = .5 + Math.sin(t * s.sp + s.ph) * .5;
+        const sz = s.r * 9 * (.8 + tw * .4);
+        ctx.globalAlpha = s.a * (.35 + tw * .65) * .5;
+        ctx.drawImage(glow, s.x - sz / 2, y - sz / 2, sz, sz);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#f2eeff';
+      for (const s of stars) {
+        const y = ((s.y - curY * s.par) % H + H) % H;
+        const tw = .5 + Math.sin(t * s.sp + s.ph) * .5;
+        ctx.globalAlpha = s.a * (.35 + tw * .65);
+        ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, 6.283); ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      /* 5. rede de partículas */
+      /* 2. meteoro de vez em quando */
+      if (shots.length < 2 && Math.random() < .012) {
+        const dir = Math.random() < .5 ? 1 : -1;
+        shots.push({
+          x: Math.random() * W, y: Math.random() * H * .6,
+          vx: dir * (5 + Math.random() * 4), vy: 2.2 + Math.random() * 1.8,
+          life: 1, len: 110 + Math.random() * 120
+        });
+      }
+      if (shots.length) ctx.globalCompositeOperation = 'lighter';
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const m = shots[i];
+        m.x += m.vx * 2.4; m.y += m.vy * 2.4; m.life -= .022;
+        if (m.life <= 0 || m.x < -200 || m.x > W + 200 || m.y > H + 200) { shots.splice(i, 1); continue; }
+        const n = Math.hypot(m.vx, m.vy) || 1;
+        const tx = m.x - (m.vx / n) * m.len, ty = m.y - (m.vy / n) * m.len;
+        const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        const fade = Math.sin(Math.min(1, m.life) * Math.PI);
+        g.addColorStop(0, `rgba(255,255,255,${(.85 * fade).toFixed(3)})`);
+        g.addColorStop(.3, `rgba(196,181,253,${(.4 * fade).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(196,181,253,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(m.x, m.y); ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      /* 3. poeira luminosa que flutua perto ---- */
       for (const p of pts) {
         p.x += p.vx; p.y += p.vy;
         if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
         if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
         const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
         if (d < 150 && d > .01) { p.x += dx / d * 1.8; p.y += dy / d * 1.8; }
-      }
-      if (!Q.level) for (let i = 0; i < pts.length; i++) {
-        const a = pts[i];
-        for (let j = i + 1; j < pts.length; j++) {
-          const b2 = pts[j], dx = a.x - b2.x, dy = a.y - b2.y;
-          if (dx > LINK || dx < -LINK || dy > LINK || dy < -LINK) continue;
-          const d = Math.hypot(dx, dy);
-          if (d < LINK) {
-            const k = 1 - d / LINK;
-            ctx.strokeStyle = `rgba(196,181,253,${(k * k * .26).toFixed(3)})`;
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
-          }
-        }
       }
       ctx.globalCompositeOperation = 'lighter';
       for (const p of pts) {
@@ -212,6 +215,7 @@
     function loop(now) {
       requestAnimationFrame(loop);
       if (document.hidden || Q.level > 1) return;
+      curY = scrollY;
       if (now - prev < (Q.level ? 1000 / 14 : STEP)) return;
       t += (now - prev) / 1000;
       prev = now;
@@ -280,16 +284,6 @@
       r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
       body.append(r);
       setTimeout(() => r.remove(), 700);
-      for (let i = 0; i < 7; i++) {
-        const s = document.createElement('div');
-        const a = Math.random() * 6.283, d = 26 + Math.random() * 46;
-        s.className = 'spark';
-        s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
-        setVar(s, '--sx', (Math.cos(a) * d).toFixed(1) + 'px');
-        setVar(s, '--sy', (Math.sin(a) * d).toFixed(1) + 'px');
-        body.append(s);
-        setTimeout(() => s.remove(), 650);
-      }
     }, { passive: true });
   }
 
