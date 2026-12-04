@@ -27,47 +27,20 @@
       .join('');
   }
 
-  /* ---------- títulos de seção: letra por letra, dentro de máscara --- */
-  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  $$('.sec-head h2').forEach(h => {
-    let li = 0;
-    const letras = txt => txt.split('').map(ch =>
-      ch === ' ' ? ' ' : `<span class="lm" style="--li:${li++}"><i>${esc(ch)}</i></span>`).join('');
-    const saida = [];
-    [...h.childNodes].forEach(no => {
-      if (no.nodeType === 3) {
-        no.textContent.split(/(\s+)/).forEach(t => {
-          if (!t.trim()) { saida.push(t); return; }
-          saida.push(`<span class="w">${letras(t)}</span>`);
-        });
-      } else if (no.nodeType === 1) {
-        const tag = no.cloneNode(false);
-        tag.innerHTML = letras(no.textContent);
-        saida.push(`<span class="w">${tag.outerHTML}</span>`);
-      }
-    });
-    h.innerHTML = saida.join('');
-  });
-
-  /* ---------- nome dos projetos: letra por letra.
-     Cada palavra vira um bloco, senão o navegador quebra no meio dela. */
-  $$('.proj h3').forEach(h => {
-    let li = 0;
-    const saida = [];
-    [...h.childNodes].forEach(no => {
-      if (no.nodeType === 3) {
-        no.textContent.split(/(\s+)/).forEach(parte => {
-          if (!parte) return;
-          if (!parte.trim()) { saida.push(' '); return; }
-          const ls = parte.split('').map(ch => `<span class="l" style="--li:${li++}">${esc(ch)}</span>`).join('');
-          saida.push(`<span class="wd">${ls}</span>`);
-        });
-      } else if (no.nodeType === 1) {
-        saida.push(no.outerHTML);
-      }
-    });
-    h.innerHTML = saida.join('');
-  });
+  /* ---------- corte de katana nos títulos ---------------------------
+     Duplica o texto em duas metades recortadas na diagonal. O recorte é
+     fixo; o que anima são as metades deslizando e o brilho da lâmina. */
+  const cortar = h => {
+    if (h.querySelector('.cut')) return;
+    const dentro = h.innerHTML;
+    h.innerHTML =
+      '<span class="cut">' +
+        '<span class="a">' + dentro + '</span>' +
+        '<span class="b" aria-hidden="true">' + dentro + '</span>' +
+        '<i class="lam" aria-hidden="true"></i>' +
+      '</span>';
+  };
+  $$('.sec-head h2, .proj h3').forEach(cortar);
 
   /* ---------- frase do hero: texto fixo, sem digitação --------------- */
   const typed = $('#typed');

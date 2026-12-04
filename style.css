@@ -345,23 +345,45 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 /* a janela abre com uma cortina que desliza.
    Antes era clip-path: bonito, mas obriga a redesenhar a imagem inteira
    a cada quadro da transição. Em transform a GPU resolve sozinha. */
-.win-body::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
-  background:var(--bg2);transform-origin:100% 50%;
-  transition:transform 1s .3s cubic-bezier(.76,0,.24,1)}
-.proj.in .win-body::after{transform:scaleX(0)}
+.win-body::after{content:"";position:absolute;top:-25%;bottom:-25%;left:-12%;right:-12%;
+  z-index:6;pointer-events:none;background:var(--bg2);
+  box-shadow:-1px 0 0 var(--rx),-10px 0 30px #a78bfa5c;
+  transform:skewX(-14deg) translateX(0);
+  transition:transform 1.05s .22s cubic-bezier(.72,0,.2,1)}
+.proj.in .win-body::after{transform:skewX(-14deg) translateX(135%)}
 
-/* ---------- nomes: letra por letra ----------------------------------- */
-.sec-head h2 .w{display:inline-block;white-space:nowrap}
-.sec-head h2 .lm{display:inline-block;overflow:hidden;vertical-align:bottom;
-  padding-bottom:.16em;margin-bottom:-.16em}
-.sec-head h2 .lm>i{display:inline-block;font-style:normal;opacity:0;transform:translateY(108%)}
-.sec-head.in h2 .lm>i{animation:letra .75s var(--ease) forwards;animation-delay:calc(var(--li) * .03s)}
-@keyframes letra{to{opacity:1;transform:none}}
+/* lamina passando por cima do card no hover */
+.win-body::before{content:"";position:absolute;top:-30%;bottom:-30%;left:-90px;width:46px;z-index:5;
+  pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,#ffffff1f,#ffffffa3,#ffffff1f,transparent);
+  transform:skewX(-14deg) translateX(0);
+  transition:transform .75s var(--ease),opacity .25s}
+.proj .win:hover .win-body::before{opacity:1;transform:skewX(-14deg) translateX(1100px)}
 
-.proj h3 .wd{display:inline-block;white-space:nowrap}
-.proj h3 .l{display:inline-block;opacity:0;transform:translateY(.4em)}
-.proj.in h3 .l{animation:letra2 .6s var(--ease) forwards;animation-delay:calc(.2s + var(--li) * .022s)}
-@keyframes letra2{to{opacity:1;transform:none}}
+/* ---------- CORTE DE KATANA: a assinatura do site --------------------
+   O titulo e duplicado em duas metades recortadas na diagonal (clip-path
+   fixo, nunca animado) e as metades entram deslizando em sentidos
+   opostos, com um brilho de lamina passando. So transform e opacity. */
+.cut{position:relative;display:inline-block}
+.cut>span{display:block}
+.cut .a,.cut .b{opacity:0}
+.cut .a{clip-path:polygon(0 0,100% 0,100% 34%,0 66%)}
+.cut .b{position:absolute;inset:0;clip-path:polygon(0 66%,100% 34%,100% 100%,0 100%)}
+.cut .lam{position:absolute;top:50%;left:-12%;width:124%;height:2px;margin-top:-1px;
+  background:linear-gradient(90deg,transparent,#fff,var(--rx),transparent);
+  transform:rotate(-6.5deg) scaleX(0);transform-origin:0 50%;opacity:0;
+  box-shadow:0 0 12px var(--rx)}
+.in .cut .lam{animation:lamina .5s var(--ease) forwards}
+.in .cut .a{animation:metadeA .62s .16s var(--ease) forwards}
+.in .cut .b{animation:metadeB .62s .16s var(--ease) forwards}
+@keyframes lamina{
+  0%{transform:rotate(-6.5deg) scaleX(0);transform-origin:0 50%;opacity:1}
+  55%{transform:rotate(-6.5deg) scaleX(1);transform-origin:0 50%;opacity:1}
+  56%{transform:rotate(-6.5deg) scaleX(1);transform-origin:100% 50%;opacity:1}
+  100%{transform:rotate(-6.5deg) scaleX(0);transform-origin:100% 50%;opacity:0}
+}
+@keyframes metadeA{from{opacity:0;transform:translate(-30px,-19px)}to{opacity:1;transform:none}}
+@keyframes metadeB{from{opacity:0;transform:translate(30px,19px)}to{opacity:1;transform:none}}
 
 /* ---------- parallax na rolagem: tocado pela GPU, não por JS --------- */
 @supports (animation-timeline:view()){
@@ -418,4 +440,77 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
   .win-body{clip-path:none!important}
   .sec-head h2 .lm>i,.proj h3 .l,.hero-logo,.tag,.typing,.hero-actions,.scroll-hint{opacity:1!important;transform:none!important;animation:none!important}
   .mq-track{animation:none}
+}
+
+/* =====================================================================
+   v7 — IDENTIDADE: o corte de katana em todo lugar
+   ===================================================================== */
+
+/* marca d'água do ninja atrás do nome */
+.hero-in{position:relative}
+.hero-in::before{content:"";position:absolute;z-index:-1;left:50%;top:46%;
+  width:min(62vmin,540px);aspect-ratio:1;transform:translate(-46%,-50%) rotate(-9deg);
+  background:url("assets/logo.png") center/contain no-repeat;opacity:.038;pointer-events:none}
+
+/* régua da seção: linha que corta com a ponta acesa */
+.sec-head{border-bottom:0;position:relative}
+.sec-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,var(--rx) 0 18%,var(--line) 18%);
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .9s .3s var(--ease)}
+.sec-head.in::after{transform:scaleX(1)}
+.sec-head::before{content:"";position:absolute;left:0;bottom:-3px;width:7px;height:7px;
+  background:var(--rx);transform:rotate(45deg) scale(0);transition:transform .4s .9s var(--eb,cubic-bezier(.34,1.5,.64,1))}
+.sec-head.in::before{transform:rotate(45deg) scale(1)}
+
+/* botões: o preenchimento entra em diagonal, como um corte */
+.btn,.nav-cta,.link{isolation:isolate}
+.btn::before,.nav-cta::before,.link:not(.off)::before{content:"";position:absolute;inset:-2px -26%;z-index:0;
+  background:#d6ccff;transform:skewX(-16deg) translateX(-135%);
+  transition:transform .42s var(--ease)}
+.btn:hover::before,.nav-cta:hover::before,.link:not(.off):hover::before{transform:skewX(-16deg) translateX(0)}
+.btn:hover,.nav-cta:hover,.link:not(.off):hover{background:transparent;color:#08080b}
+.nav-cta::before,.link:not(.off)::before{background:var(--rx)}
+.btn.ghost::before{background:var(--rx)}
+.btn.ghost:hover{color:#08080b;border-color:var(--rx)}
+
+/* shuriken no lugar do losango da faixa */
+.mq-s{width:11px;height:11px;margin:0 clamp(18px,3vw,40px);background:var(--rx);transform:none;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  animation:shuriken 11s linear infinite}
+@keyframes shuriken{to{transform:rotate(360deg)}}
+
+/* número do projeto ganha um corte ao passar o mouse */
+.proj-info{position:relative}
+/* .bignum é item de um flex column: inline-block vira block e o corte
+   esticava pela coluna inteira. Em flex quem encolhe é o align-self. */
+.bignum{position:relative;align-self:flex-start}
+.bignum::after{content:"";position:absolute;left:-8%;top:50%;width:116%;height:2px;margin-top:-1px;
+  background:linear-gradient(90deg,transparent,var(--rx),#fff,var(--rx),transparent);
+  transform:rotate(-14deg) scaleX(0);transform-origin:0 50%;
+  transition:transform .5s var(--ease)}
+.proj:hover .bignum::after{transform:rotate(-14deg) scaleX(1)}
+
+/* a dica de rolagem vira uma lâmina caindo */
+.scroll-hint{width:1px;height:56px;border:0;border-radius:0;padding:0;background:linear-gradient(var(--rx),transparent);
+  position:relative;overflow:visible}
+.scroll-hint span{position:absolute;top:0;left:-3px;width:7px;height:7px;border-radius:0;background:var(--rx);
+  transform:rotate(45deg);box-shadow:0 0 10px var(--rx);animation:cai 2.2s 1.4s ease-in-out infinite}
+@keyframes cai{0%{transform:translateY(0) rotate(45deg);opacity:0}
+  18%{opacity:1}75%{opacity:1}100%{transform:translateY(48px) rotate(45deg);opacity:0}}
+
+/* a barra de progresso é a lâmina enchendo */
+.progress{height:2px;box-shadow:0 0 10px #a78bfa8c}
+
+@media (prefers-reduced-motion:reduce){
+  .cut .a,.cut .b{opacity:1!important;animation:none!important;transform:none!important}
+  .cut .lam{display:none}
+  .sec-head::after{transform:scaleX(1)}
+  .sec-head::before{transform:rotate(45deg) scale(1)}
+  .mq-s,.scroll-hint span{animation:none}
+  .win-body::after,.win-body::before{display:none}
+}
+
+/* em tela de toque não existe hover: o corte do número entra sozinho */
+@media (hover:none){
+  .proj.in .bignum::after{transform:rotate(-14deg) scaleX(1);transition-delay:.55s}
 }
