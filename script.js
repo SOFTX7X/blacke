@@ -9,6 +9,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const body = document.body, root = document.documentElement;
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
   /* ---------- brilho roxo do fundo: uma camada, só gira ------------- */
   if (!reduce) {
@@ -58,6 +59,53 @@
         c.setAttribute('aria-hidden', 'true');
         b.insertBefore(c, base);
       }
+    });
+  }
+
+  /* ---------- cortina entre seções (sobe por cima da que sai) -------- */
+  if (!reduce) {
+    ['.hero', '#projetos'].forEach(sel => {
+      const s = $(sel);
+      if (!s) return;
+      const c = document.createElement('i');
+      c.className = 'corte';
+      c.setAttribute('aria-hidden', 'true');
+      s.appendChild(c);
+    });
+  }
+
+  /* ---------- palavras do contato acendem conforme a rolagem --------- */
+  (function () {
+    const lead = $('.lead');
+    if (!lead || reduce) return;
+    let pi = 0;
+    const saida = [];
+    [...lead.childNodes].forEach(no => {
+      if (no.nodeType === 3) {
+        no.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (!t.trim()) { saida.push(' '); return; }
+          saida.push(`<span class="pw" style="--pi:${pi++}">${esc(t)}</span>`);
+        });
+      } else if (no.nodeType === 1) {
+        saida.push(no.outerHTML);
+      }
+    });
+    lead.innerHTML = saida.join('');
+  })();
+
+  /* ---------- borda acesa seguindo o ponteiro nas janelas ------------ */
+  if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    $$('.win').forEach(w => {
+      const luz = document.createElement('i');
+      luz.className = 'luz';
+      luz.setAttribute('aria-hidden', 'true');
+      w.appendChild(luz);
+      w.addEventListener('pointermove', e => {
+        const r = w.getBoundingClientRect();
+        w.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        w.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
     });
   }
 

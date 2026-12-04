@@ -680,3 +680,74 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
   .fatia{display:none}
   .fatiado>img:not(.mark):not(.fatia){visibility:visible}
 }
+
+/* =====================================================================
+   v9 — técnicas vindas da landing da WWV Studio, refeitas em CSS puro
+   e adaptadas ao corte de katana. Nada roda na thread principal na
+   rolagem: o ScrollSmoother do GSAP ficou de fora de propósito (é o
+   tipo de laço por quadro que derrubava os fps, e é plugin pago).
+   ===================================================================== */
+
+/* ---- 1. LÂMINA ENTRE SEÇÕES ---------------------------------------
+   Na WWV um bloco sólido sobe e tapa a seção que sai, porque lá ele
+   troca o tema de escuro para claro. Aqui as duas seções são quase
+   pretas: tapar só deixaria um vazio. Então em vez do bloco sobe um
+   fio aceso com rastro, amarrado 1:1 à saída da seção — a seção é
+   cortada em vez de coberta. */
+.hero,#projetos{position:relative;overflow:clip;
+  /* a timeline é nomeada na seção: com view() a referência seria a
+     própria lâmina (280px), e ela terminava o curso antes da seção
+     começar a sair */
+  view-timeline-name:--secao;view-timeline-axis:block}
+.corte{position:absolute;left:-14%;right:-14%;z-index:5;pointer-events:none;
+  top:0;height:clamp(180px,30vh,280px);
+  background:linear-gradient(180deg,#a78bfa00 0%,#7c3aed26 58%,#c9b6ff00 100%);
+  border-top:1px solid #d9ceff;
+  box-shadow:0 -2px 12px #c9b6ffb3,0 -6px 30px #7c3aed80,0 0 54px #7c3aed33;
+  transform:skewY(-3.5deg) translateY(var(--cy,120vh));opacity:0}
+@supports (animation-timeline:view()){
+  .corte{animation:lamina linear both;
+    /* exit é curto demais numa seção do tamanho da tela: a lâmina
+       passava inteira em 8% de rolagem. A segunda metade do cover dá
+       o curso completo. */
+    animation-timeline:--secao;animation-range:cover 52% cover 100%}
+  @keyframes lamina{
+    0%{transform:skewY(-3.5deg) translateY(100vh);opacity:0}
+    12%{opacity:1}
+    88%{opacity:1}
+    100%{transform:skewY(-3.5deg) translateY(-32vh);opacity:0}}
+}
+
+/* ---- 2. PALAVRAS ACENDENDO NA ROLAGEM -----------------------------
+   A WWV troca a cor por classe no scroll; aqui cada palavra tem sua
+   própria faixa de rolagem e anima opacity, que a GPU resolve. */
+.lead .pw{display:inline-block;opacity:.16}
+#contato{view-timeline-name:--contato;view-timeline-axis:block}
+@supports (animation-timeline:view()){
+  /* ancorado na seção, não em cada palavra: a caixa de uma palavra é
+     curta e o contato fica no fim da página, então o curso dela nunca
+     se completava e metade da frase ficava apagada para sempre. */
+  .lead .pw{animation:acende linear both;animation-timeline:--contato;
+    animation-range:cover calc(14% + var(--pi) * 2.2%) cover calc(24% + var(--pi) * 2.2%)}
+  @keyframes acende{to{opacity:1}}
+}
+
+/* ---- 3. BORDA QUE SEGUE O CURSOR ----------------------------------
+   Igual ao spotlight dos cards de serviço da WWV: uma borda de 1px
+   desenhada por máscara, acesa só onde o ponteiro está. */
+.win{--mx:50%;--my:50%}
+.win .luz{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .35s}
+.win .luz::before{content:"";position:absolute;inset:0;padding:1px;
+  background:radial-gradient(320px circle at var(--mx) var(--my),#e4dbff,#8b5cf6 32%,transparent 58%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.win .luz::after{content:"";position:absolute;inset:0;
+  background:radial-gradient(400px circle at var(--mx) var(--my),#7c3aed26,transparent 46%)}
+.proj .win:hover .luz{opacity:1}
+
+@media (prefers-reduced-motion:reduce){
+  .corte{display:none}
+  .lead .pw{opacity:1;animation:none}
+  .win .luz{display:none}
+}
