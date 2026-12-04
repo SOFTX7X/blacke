@@ -10,7 +10,15 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const body = document.body, root = document.documentElement;
 
-  /* ---------- o nome, letra por letra (única entrada animada) -------- */
+  /* ---------- brilho roxo do fundo: uma camada, só gira ------------- */
+  if (!reduce) {
+    const g = document.createElement('div');
+    g.className = 'glow';
+    g.setAttribute('aria-hidden', 'true');
+    body.prepend(g);
+  }
+
+  /* ---------- o nome, letra por letra -------------------------------- */
   const h1 = $('.glitch');
   if (h1) {
     const word = h1.dataset.text || h1.textContent.trim();
@@ -18,6 +26,48 @@
       .map((c, i) => `<span class="ch" style="--i:${i}" aria-hidden="true">${c}</span>`)
       .join('');
   }
+
+  /* ---------- títulos de seção: letra por letra, dentro de máscara --- */
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  $$('.sec-head h2').forEach(h => {
+    let li = 0;
+    const letras = txt => txt.split('').map(ch =>
+      ch === ' ' ? ' ' : `<span class="lm" style="--li:${li++}"><i>${esc(ch)}</i></span>`).join('');
+    const saida = [];
+    [...h.childNodes].forEach(no => {
+      if (no.nodeType === 3) {
+        no.textContent.split(/(\s+)/).forEach(t => {
+          if (!t.trim()) { saida.push(t); return; }
+          saida.push(`<span class="w">${letras(t)}</span>`);
+        });
+      } else if (no.nodeType === 1) {
+        const tag = no.cloneNode(false);
+        tag.innerHTML = letras(no.textContent);
+        saida.push(`<span class="w">${tag.outerHTML}</span>`);
+      }
+    });
+    h.innerHTML = saida.join('');
+  });
+
+  /* ---------- nome dos projetos: letra por letra.
+     Cada palavra vira um bloco, senão o navegador quebra no meio dela. */
+  $$('.proj h3').forEach(h => {
+    let li = 0;
+    const saida = [];
+    [...h.childNodes].forEach(no => {
+      if (no.nodeType === 3) {
+        no.textContent.split(/(\s+)/).forEach(parte => {
+          if (!parte) return;
+          if (!parte.trim()) { saida.push(' '); return; }
+          const ls = parte.split('').map(ch => `<span class="l" style="--li:${li++}">${esc(ch)}</span>`).join('');
+          saida.push(`<span class="wd">${ls}</span>`);
+        });
+      } else if (no.nodeType === 1) {
+        saida.push(no.outerHTML);
+      }
+    });
+    h.innerHTML = saida.join('');
+  });
 
   /* ---------- frase do hero: texto fixo, sem digitação --------------- */
   const typed = $('#typed');
@@ -27,8 +77,37 @@
     typed.textContent = phrases[0];
   }
 
-  /* ---------- porcentagem: já entra no valor final ------------------- */
-  $$('.prog em[data-count]').forEach(el => { el.textContent = el.dataset.count; });
+  /* ---------- entradas por rolagem: observa, marca e esquece --------
+     Nada roda a cada quadro: a transição é do CSS e acontece uma vez. */
+  const alvos = [...new Set([...$$('.reveal'), ...$$('.proj'), ...$$('.sec-head'), ...$$('.socials')])];
+  if (reduce || !('IntersectionObserver' in window)) {
+    alvos.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }), { threshold: .14, rootMargin: '0px 0px -8% 0px' });
+    alvos.forEach(el => io.observe(el));
+  }
+
+  /* ---------- porcentagem sobe até o valor, uma vez ------------------ */
+  $$('.prog em[data-count]').forEach(el => {
+    const fim = +el.dataset.count;
+    if (reduce || !('IntersectionObserver' in window)) { el.textContent = fim; return; }
+    el.textContent = '0';
+    const io = new IntersectionObserver(es => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now(), dur = 1400;
+      (function passo(t) {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = Math.round((1 - Math.pow(1 - k, 3)) * fim);
+        if (k < 1) requestAnimationFrame(passo);
+      })(t0);
+    }, { threshold: .6 });
+    io.observe(el.closest('.prog') || el);
+  });
 
   /* ---------- cabeçalho: compacta ao rolar, esconde ao descer -------- */
   let lastY = scrollY, ticking = false;
@@ -148,6 +227,21 @@
       });
     });
   })();
+
+  /* ---------- onda no clique: só dentro de botões e links ----------- */
+  if (!reduce) {
+    document.addEventListener('pointerdown', e => {
+      const alvo = e.target.closest && e.target.closest('.btn,.link:not(.off),.nav-cta,.soc,.g-nav');
+      if (!alvo) return;
+      const r = alvo.getBoundingClientRect();
+      const d = Math.max(r.width, r.height) * 2.2;
+      const o = document.createElement('span');
+      o.className = 'onda';
+      o.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px`;
+      alvo.appendChild(o);
+      setTimeout(() => o.remove(), 560);
+    }, { passive: true });
+  }
 
   /* ---------- tela fixa: sem zoom por gesto, sem arrastar imagem ----- */
   (function () {

@@ -35,7 +35,7 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* nada de fundo animado */
-#bg,.grain,.spot,.progress,.curtain,.fx,.sky{display:none!important}
+#bg,.grain,.spot,.curtain,.fx,.sky{display:none!important}
 
 /* fundo parado: um leve roxo nos cantos, resto quase preto */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -295,4 +295,127 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
   .glitch .ch,.intro-core img,.intro-word span,.intro-core small{opacity:1;transform:none}
   .intro{display:none}
   html{scroll-behavior:auto}
+}
+
+/* =====================================================================
+   ANIMAÇÕES — v6
+   Regra da casa: só transform e opacity, e nada que rode na thread
+   principal a cada quadro. A rolagem usa animation-timeline, que o
+   navegador toca na GPU; as entradas tocam uma vez e acabam.
+   ===================================================================== */
+
+/* ---------- fundo: brilho roxo que gira bem devagar (1 camada) ------ */
+.glow{position:fixed;inset:-30%;z-index:-1;pointer-events:none;will-change:transform;
+  background:
+    radial-gradient(38% 30% at 30% 28%,#7c3aed2e,transparent 68%),
+    radial-gradient(32% 26% at 72% 62%,#a78bfa1f,transparent 70%);
+  animation:girar 90s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
+
+/* ---------- barra de progresso da rolagem (CSS puro, sem JS) -------- */
+.progress{position:fixed;top:0;left:0;z-index:60;width:100%;height:2px;transform-origin:0 50%;
+  transform:scaleX(0);background:linear-gradient(90deg,var(--rx-d),var(--rx),#d6ccff)}
+@supports (animation-timeline:scroll()){
+  .progress{animation:barra linear;animation-timeline:scroll(root block)}
+  @keyframes barra{to{transform:scaleX(1)}}
+}
+
+/* ---------- faixa de texto correndo ---------------------------------- */
+.mq-track{animation:faixa 58s linear infinite}
+@keyframes faixa{to{transform:translate3d(-50%,0,0)}}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq-w{transition:color .4s}
+.mq:hover .mq-w{color:#a9a9bb}
+
+/* ---------- entradas: tocam uma vez e somem do caminho --------------- */
+.reveal{opacity:0;transform:translateY(26px);
+  transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.proj .proj-info{opacity:0;transform:translateY(22px);transition:opacity .8s .1s var(--ease),transform .8s .1s var(--ease)}
+.proj .win{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .9s .18s var(--ease),transform .9s .18s var(--ease)}
+.proj.in .proj-info,.proj.in .win{opacity:1;transform:none}
+.socials .soc{opacity:0;transform:translateY(20px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease),color .25s,background .25s,border-color .25s}
+.socials.in .soc{opacity:1;transform:none}
+.socials.in .soc:nth-child(1){transition-delay:.05s}
+.socials.in .soc:nth-child(2){transition-delay:.13s}
+.socials.in .soc:nth-child(3){transition-delay:.21s}
+.socials.in .soc:nth-child(4){transition-delay:.29s}
+
+/* a janela abre com uma cortina que desliza.
+   Antes era clip-path: bonito, mas obriga a redesenhar a imagem inteira
+   a cada quadro da transição. Em transform a GPU resolve sozinha. */
+.win-body::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
+  background:var(--bg2);transform-origin:100% 50%;
+  transition:transform 1s .3s cubic-bezier(.76,0,.24,1)}
+.proj.in .win-body::after{transform:scaleX(0)}
+
+/* ---------- nomes: letra por letra ----------------------------------- */
+.sec-head h2 .w{display:inline-block;white-space:nowrap}
+.sec-head h2 .lm{display:inline-block;overflow:hidden;vertical-align:bottom;
+  padding-bottom:.16em;margin-bottom:-.16em}
+.sec-head h2 .lm>i{display:inline-block;font-style:normal;opacity:0;transform:translateY(108%)}
+.sec-head.in h2 .lm>i{animation:letra .75s var(--ease) forwards;animation-delay:calc(var(--li) * .03s)}
+@keyframes letra{to{opacity:1;transform:none}}
+
+.proj h3 .wd{display:inline-block;white-space:nowrap}
+.proj h3 .l{display:inline-block;opacity:0;transform:translateY(.4em)}
+.proj.in h3 .l{animation:letra2 .6s var(--ease) forwards;animation-delay:calc(.2s + var(--li) * .022s)}
+@keyframes letra2{to{opacity:1;transform:none}}
+
+/* ---------- parallax na rolagem: tocado pela GPU, não por JS --------- */
+@supports (animation-timeline:view()){
+  /* fora as que usam object-fit:contain: ampliar cortaria a imagem */
+  .win-body:not(.contain)>img:not(.mark):not(.bk){animation:parimg linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes parimg{from{transform:translateY(-3.5%) scale(1.08)}to{transform:translateY(3.5%) scale(1.08)}}
+  .bignum{animation:parnum linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes parnum{from{transform:translateY(20px)}to{transform:translateY(-20px)}}
+}
+
+/* ---------- hover ---------------------------------------------------- */
+.win{transition:opacity .9s .18s var(--ease),transform .45s var(--ease),border-color .35s,box-shadow .45s}
+.proj .win:hover{transform:translateY(-6px);border-color:var(--rx-line);
+  box-shadow:0 30px 70px -40px #7c3aed,0 0 0 1px #a78bfa1f}
+.win-body>img:not(.mark):not(.bk){transition:filter .5s var(--ease)}
+.proj .win:hover .win-body>img:not(.mark):not(.bk){filter:brightness(1.08)}
+.btn,.link,.nav-cta,.soc,.g-nav{transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.btn:hover,.link:hover,.nav-cta:hover{transform:translateY(-2px)}
+.btn:active,.link:active,.nav-cta:active,.soc:active{transform:translateY(0) scale(.97)}
+.soc:hover{transform:translateY(-4px)}
+.logo img{transition:height .35s var(--ease),transform .4s var(--ease)}
+.logo:hover img{transform:rotate(-8deg) scale(1.08)}
+.hero-logo{animation:flutua 7s 1.2s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-9px)}}
+.scroll-hint span{animation:desce 1.9s 1.4s ease-in-out infinite}
+@keyframes desce{0%,100%{transform:translateY(0);opacity:1}55%{transform:translateY(12px);opacity:.15}}
+.tag i{animation:pisca 2.4s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.25}}
+.chip.soon i,.chip.wip i{animation:pisca 1.8s ease-in-out infinite}
+
+/* ---------- clique: só nos botões, e só enquanto dura --------------- */
+.btn,.link,.nav-cta,.soc,.g-nav{position:relative;overflow:hidden}
+.onda{position:absolute;z-index:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#ffffff5e,#ffffff00 70%);
+  transform:translate(-50%,-50%) scale(0);animation:onda .55s var(--ease) forwards}
+@keyframes onda{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.btn>*,.link>*,.nav-cta>*,.soc>*,.g-nav>*{position:relative;z-index:1}
+
+/* ---------- entrada do hero ------------------------------------------ */
+.hero-logo,.tag,.typing,.hero-actions,.scroll-hint{opacity:0;animation:sobe .8s var(--ease) forwards}
+.hero-logo{animation:sobe .8s var(--ease) forwards,flutua 7s 1.2s ease-in-out infinite}
+.tag{animation-delay:.1s}
+.typing{animation-delay:.62s}
+.hero-actions{animation-delay:.76s}
+.scroll-hint{animation-delay:.92s}
+@keyframes sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.loading .hero-logo,.loading .tag,.loading .typing,.loading .hero-actions,.loading .scroll-hint,
+.loading .glitch .ch{animation-play-state:paused}
+
+@media (prefers-reduced-motion:reduce){
+  .glow,.progress{display:none}
+  .reveal,.proj .proj-info,.proj .win,.socials .soc{opacity:1!important;transform:none!important}
+  .win-body{clip-path:none!important}
+  .sec-head h2 .lm>i,.proj h3 .l,.hero-logo,.tag,.typing,.hero-actions,.scroll-hint{opacity:1!important;transform:none!important;animation:none!important}
+  .mq-track{animation:none}
 }
