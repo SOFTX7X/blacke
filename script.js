@@ -42,6 +42,25 @@
   };
   $$('.sec-head h2, .proj h3').forEach(cortar);
 
+  /* ---------- fatia a imagem do projeto em três tiras ---------------
+     Três cópias da mesma foto (mesmo src, um download só), cada uma
+     recortada num terço. O recorte é fixo; quem anda é cada tira. */
+  if (!reduce && matchMedia('(min-width:861px)').matches) {
+    $$('.win-body:not(.contain):not(.gal)').forEach(b => {
+      const base = b.querySelector(':scope > img:not(.mark)');
+      if (!base) return;
+      b.classList.add('fatiado');
+      for (let f = 0; f < 3; f++) {
+        const c = base.cloneNode(false);
+        c.classList.add('fatia');
+        c.dataset.f = f;
+        c.alt = '';
+        c.setAttribute('aria-hidden', 'true');
+        b.insertBefore(c, base);
+      }
+    });
+  }
+
   /* ---------- frase do hero: texto fixo, sem digitação --------------- */
   const typed = $('#typed');
   if (typed) {

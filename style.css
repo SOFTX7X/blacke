@@ -131,7 +131,7 @@ section:not(.hero){padding:clamp(40px,6vw,68px) clamp(18px,6vw,80px);max-width:1
 .proj:nth-child(even) .proj-info{order:2}
 .proj-info{display:flex;flex-direction:column;gap:15px;min-width:0}
 .bignum{display:block;font-family:var(--display);font-weight:900;line-height:.9;
-  font-size:clamp(3rem,6.5vw,5rem);color:transparent;-webkit-text-stroke:1px #a78bfa47;margin-bottom:2px}
+  font-size:clamp(3rem,6.5vw,5rem);color:transparent;-webkit-text-stroke:1px #a78bfa47;margin-bottom:34px}
 .proj-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.7rem;letter-spacing:.22em;color:var(--mute)}
 .cat{position:relative;padding-left:14px}
 .cat::before{content:"";position:absolute;left:0;top:50%;width:7px;height:1px;background:var(--rx)}
@@ -411,60 +411,92 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
     animation-timeline:scroll(root block);animation-range:0 92vh}
   @keyframes heroSai{
     0%{transform:none;opacity:1}
-    70%{opacity:.5}
-    100%{transform:translateY(-78px);opacity:0}}
+    60%{opacity:.6}
+    100%{transform:translateY(-150px) scale(.86);opacity:0}}
+  .hero-logo{animation:logoSai linear both;
+    animation-timeline:scroll(root block);animation-range:0 92vh}
+  @keyframes logoSai{to{transform:translateY(-60px) rotate(-22deg) scale(.6)}}
 
   /* os cards sobem, se endireitam no centro e saem por cima */
-  .proj{perspective:1400px}
+  .proj{perspective:1100px;perspective-origin:50% 50%}
   .win{animation:cardSobe linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
   /* sem scale: ampliar reamostra a textura do card a cada posição da
      rolagem. translate e rotação a GPU resolve só transformando. */
   @keyframes cardSobe{
-    0%{transform:translateY(86px) rotateX(8deg);opacity:.3}
-    38%,62%{transform:none;opacity:1}
-    100%{transform:translateY(-86px) rotateX(-8deg);opacity:.3}}
+    0%{transform:translateY(150px) translateZ(-180px) rotateX(15deg) rotateY(var(--gi,0deg));opacity:.26}
+    40%,60%{transform:none;opacity:1}
+    100%{transform:translateY(-150px) translateZ(-180px) rotateX(-15deg) rotateY(calc(var(--gi,0deg) * -1));opacity:.26}}
 
   /* a coluna de texto anda em outra velocidade: é isso que cria o relevo */
   .proj-info{animation:infoSobe linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
   @keyframes infoSobe{
-    0%{transform:translateY(46px);opacity:.35}
-    40%,60%{transform:none;opacity:1}
-    100%{transform:translateY(-46px);opacity:.35}}
+    0%{transform:translateY(92px) translateX(var(--li2,0px));opacity:.28}
+    42%,58%{transform:none;opacity:1}
+    100%{transform:translateY(-92px) translateX(var(--li2,0px));opacity:.28}}
+
+  /* as linhas do texto abrem em leque e fecham no centro */
+  .proj-info>.proj-meta{--li2:-46px}
+  .proj-info>h3{--li2:-24px}
+  .proj-info>p{--li2:26px}
+  .proj-info>.prog{--li2:44px}
+  .proj-info>.link{--li2:62px}
+  /* as linhas usam um leque próprio: forte na horizontal, curto na
+     vertical. Com os ±92px do bloco inteiro elas se atropelavam. */
+  .proj-info>.proj-meta,.proj-info>h3,.proj-info>p,.proj-info>.prog,.proj-info>.link{
+    animation:leque linear both;animation-timeline:view()}
+  @keyframes leque{
+    0%{transform:translate(var(--li2,0px),22px);opacity:.45}
+    42%,58%{transform:none;opacity:1}
+    100%{transform:translate(var(--li2,0px),-22px);opacity:.45}}
+  .proj-info>.proj-meta{animation-range:cover -8% cover 108%}
+  .proj-info>h3{animation-range:cover -4% cover 104%}
+  .proj-info>p{animation-range:cover 0% cover 100%}
+  .proj-info>.prog{animation-range:cover 4% cover 96%}
+  .proj-info>.link{animation-range:cover 8% cover 92%}
+
+  /* o card entra girando do seu lado */
+  .proj:nth-child(odd) .win{--gi:9deg}
+  .proj:nth-child(even) .win{--gi:-9deg}
 
   /* o número vai na contramão, bem mais rápido */
   .bignum{animation:numSobe linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
-  @keyframes numSobe{from{transform:translateY(-64px)}to{transform:translateY(64px)}}
+  @keyframes numSobe{from{transform:translateY(-52px) rotate(-5deg)}to{transform:translateY(52px) rotate(5deg)}}
 
   /* a imagem desliza dentro da moldura */
   .win-body:not(.contain)>img:not(.mark):not(.bk){animation:imgDesliza linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
   @keyframes imgDesliza{
-    from{transform:translateY(-7%) scale(1.14)}to{transform:translateY(7%) scale(1.14)}}
+    from{transform:translateY(-12%) scale(1.26)}to{transform:translateY(12%) scale(1.26)}}
 
   /* título de seção atravessa de lado; a contagem vai pro outro lado */
   .sec-head h2{animation:tituloAnda linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
-  @keyframes tituloAnda{from{transform:translateX(-72px)}to{transform:translateX(72px)}}
+  @keyframes tituloAnda{from{transform:translateX(-170px) skewX(5deg)}to{transform:translateX(170px) skewX(-5deg)}}
   .sec-head .count{animation:contaAnda linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
-  @keyframes contaAnda{from{transform:translateX(48px)}to{transform:translateX(-48px)}}
+  @keyframes contaAnda{from{transform:translateX(120px)}to{transform:translateX(-120px)}}
 
   /* a faixa de texto também anda com a rolagem, por cima do laço de tempo */
   .mq-set{animation:faixaRola linear both;
     animation-timeline:scroll(root block);animation-range:0 100%}
-  @keyframes faixaRola{from{transform:translateX(130px)}to{transform:translateX(-130px)}}
+  .mq{animation:faixaInclina linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes faixaInclina{
+    from{transform:skewY(2.2deg) translateY(26px)}
+    to{transform:skewY(-2.2deg) translateY(-26px)}}
+  @keyframes faixaRola{from{transform:translateX(420px)}to{transform:translateX(-420px)}}
 
   /* contato: texto e ícones sobem escalonados */
   .lead{animation:sobeLeve linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
-  @keyframes sobeLeve{from{transform:translateY(40px)}to{transform:translateY(-40px)}}
+  @keyframes sobeLeve{from{transform:translateY(80px)}to{transform:translateY(-80px)}}
   .soc{animation:socSobe linear both;animation-timeline:view()}
   @keyframes socSobe{
-    from{transform:translateY(62px) rotate(-5deg)}
-    to{transform:translateY(-62px) rotate(5deg)}}
+    from{transform:translateY(130px) rotate(-14deg) scale(.86)}
+    to{transform:translateY(-130px) rotate(14deg) scale(.86)}}
   .soc:nth-child(1){animation-range:cover -6% cover 106%}
   .soc:nth-child(2){animation-range:cover -2% cover 102%}
   .soc:nth-child(3){animation-range:cover 2% cover 98%}
@@ -479,19 +511,20 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 
   /* no celular o card ocupa a tela toda: exagerar aqui atrapalha a leitura */
   @media (max-width:860px){
+    .proj{perspective:800px}
     @keyframes cardSobe{
-      0%{transform:translateY(36px);opacity:.5}
-      40%,60%{transform:none;opacity:1}
-      100%{transform:translateY(-36px);opacity:.5}}
+      0%{transform:translateY(70px) rotateX(9deg);opacity:.32}
+      42%,58%{transform:none;opacity:1}
+      100%{transform:translateY(-70px) rotateX(-9deg);opacity:.32}}
     @keyframes infoSobe{
-      0%{transform:translateY(22px);opacity:.6}
-      40%,60%{transform:none;opacity:1}
-      100%{transform:translateY(-22px);opacity:.6}}
-    @keyframes numSobe{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
-    @keyframes tituloAnda{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
-    @keyframes contaAnda{from{transform:translateX(16px)}to{transform:translateX(-16px)}}
-    @keyframes socSobe{from{transform:translateY(30px)}to{transform:translateY(-30px)}}
-    @keyframes faixaRola{from{transform:translateX(60px)}to{transform:translateX(-60px)}}
+      0%{transform:translateY(46px);opacity:.38}
+      42%,58%{transform:none;opacity:1}
+      100%{transform:translateY(-46px);opacity:.38}}
+    @keyframes numSobe{from{transform:translateY(-34px) rotate(-4deg)}to{transform:translateY(34px) rotate(4deg)}}
+    @keyframes tituloAnda{from{transform:translateX(-56px)}to{transform:translateX(56px)}}
+    @keyframes contaAnda{from{transform:translateX(40px)}to{transform:translateX(-40px)}}
+    @keyframes socSobe{from{transform:translateY(64px) rotate(-8deg)}to{transform:translateY(-64px) rotate(8deg)}}
+    @keyframes faixaRola{from{transform:translateX(190px)}to{transform:translateX(-190px)}}
   }
 }
 
@@ -616,4 +649,34 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 /* em tela de toque não existe hover: o corte do número entra sozinho */
 @media (hover:none){
   .proj.in .bignum::after{transform:rotate(-14deg) scaleX(1);transition-delay:.55s}
+}
+
+/* =====================================================================
+   v8 — A IMAGEM FATIADA EM TRÊS
+   Três cópias da mesma imagem, cada uma recortada num terço (clip-path
+   fixo) e correndo numa velocidade diferente. A imagem se desmonta e se
+   remonta conforme você rola — o corte de katana aplicado à foto.
+   Só no desktop: no celular o card é pequeno demais pra isso ler.
+   ===================================================================== */
+@media (min-width:861px){
+  .fatiado>img:not(.mark):not(.fatia){visibility:hidden}
+  .fatia{position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:top left;z-index:1}
+  .fatia[data-f="0"]{clip-path:inset(0 66.7% 0 0)}
+  .fatia[data-f="1"]{clip-path:inset(0 33.4% 0 33.3%)}
+  .fatia[data-f="2"]{clip-path:inset(0 0 0 66.6%)}
+  @supports (animation-timeline:view()){
+    .fatia{animation:fatiaAnda linear both;
+      animation-timeline:view();animation-range:cover 0% cover 100%}
+    @keyframes fatiaAnda{
+      from{transform:translateY(var(--de)) scale(1.22)}
+      to{transform:translateY(var(--pa)) scale(1.22)}}
+    .fatia[data-f="0"]{--de:-11%;--pa:9%}
+    .fatia[data-f="1"]{--de:-3%;--pa:2%}
+    .fatia[data-f="2"]{--de:-13%;--pa:11%}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .fatia{display:none}
+  .fatiado>img:not(.mark):not(.fatia){visibility:visible}
 }
