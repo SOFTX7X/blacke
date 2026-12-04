@@ -389,7 +389,8 @@ ${abBody}
 
 <header>
   <a class="logo" href="#inicio"><img src="assets/logo.png" alt="" onerror="this.remove()"><b>${esc(brand)}</b><span>_</span></a>
-  <nav aria-label="Navegação">
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Abrir menu"><i></i><i></i><i></i></button>
+  <nav aria-label="Navegação" id="siteNav">
     <a href="#inicio" data-spy="inicio">Início</a>
     <a href="#servicos" data-spy="servicos">Serviços</a>
     <a href="#vitrine" data-spy="vitrine">Vitrine</a>
