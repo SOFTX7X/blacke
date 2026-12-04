@@ -96,7 +96,7 @@ function project(p, i) {
   return `      <article class="proj reveal">
         <div class="proj-info">
           <span class="bignum" aria-hidden="true">${pad2(i + 1)}</span>
-          ${[meta, `<h3>${lines(p.name)}</h3>`, p.description ? `<p>${esc(p.description)}</p>` : '', prog, link].filter(Boolean).join('\n          ')}
+          ${[meta, `<h3>${esc(flat(p.name))}</h3>`, p.description ? `<p>${esc(p.description)}</p>` : '', prog, link].filter(Boolean).join('\n          ')}
         </div>
         <div class="win">
           <div class="win-bar"><i></i><span class="url">${esc(hostOf(p.link && p.link.url) || 'em breve')}</span><span class="wb-tick" aria-hidden="true"></span></div>
@@ -193,7 +193,7 @@ function build(c) {
     <div class="xs__stage" id="xsStage">
       <div class="xs__glow" aria-hidden="true"></div>
       <div class="xs__ring" id="xsRing">
-${projects.map((p, i) => `        <article class="xs__card" data-i="${i}">${safeAsset(p.image) ? `<img src="${safeAsset(p.image)}" alt="" loading="lazy" draggable="false">` : ''}<span class="xs__label">${esc(flat(p.name))}</span></article>`).join('\n')}
+${projects.map((p, i) => { const img = safeAsset(p.image); return `        <article class="xs__card" data-i="${i}">${img ? `<img class="xs__bk" src="${img}" alt="" aria-hidden="true" loading="lazy" draggable="false"><img class="xs__img" src="${img}" alt="" loading="lazy" draggable="false">` : ''}<span class="xs__label">${esc(flat(p.name))}</span></article>`; }).join('\n')}
       </div>
     </div>
     <div class="xs__info">
