@@ -118,5 +118,58 @@
       }
     ]
   },
-  "footer": "© 2026 / @pbhubxx"
+  "footer": "© 2026 / @pbhubxx",
+  "thinking": [
+    "Estrutura antes do enfeite",
+    "Um clique, sem caça ao tesouro",
+    "Hierarquia: o olho sabe pra onde ir",
+    "O que importa aparece na hora certa",
+    "Tudo responde ao toque",
+    "A escolha óbvia fica óbvia"
+  ],
+  "process": [
+    {
+      "title": "Ideia",
+      "text": "Anoto qual problema o projeto resolve e pra quem. Se não dá pra explicar em uma frase, ainda não está pronto pra começar."
+    },
+    {
+      "title": "Esboço",
+      "text": "Rascunho as telas e o caminho que a pessoa percorre até o objetivo, antes de escrever a primeira linha de código."
+    },
+    {
+      "title": "Construção",
+      "text": "Monto interface e lógica juntas, testando no celular desde o primeiro dia em vez de deixar pro fim."
+    },
+    {
+      "title": "Ajuste",
+      "text": "Uso, quebro e conserto. Peso da página, tempo de resposta e os detalhes que só aparecem usando de verdade."
+    },
+    {
+      "title": "No ar",
+      "text": "Publico e continuo mexendo. Projeto bom não tem data de encerramento."
+    }
+  ],
+  "faq": [
+    {
+      "q": "Esses projetos são seus mesmo?",
+      "a": "São. Ideia, design e código meus, do rascunho até o deploy."
+    },
+    {
+      "q": "Dá pra usar?",
+      "a": "Os que estão marcados como no ar, sim. É só clicar em Acessar projeto no card do projeto."
+    },
+    {
+      "q": "Você aceita trabalho?",
+      "a": "Aceito. Me chama no WhatsApp ou no Telegram com a ideia e a gente conversa."
+    },
+    {
+      "q": "Com o que você constrói?",
+      "a": "HTML, CSS e JavaScript na mão na maior parte das vezes. Quando o projeto cresce, entra Next.js."
+    },
+    {
+      "q": "Quanto tempo leva?",
+      "a": "Depende do tamanho. Uma página simples sai em dias; um sistema com conta e banco leva semanas."
+    }
+  ],
+  "stance": "Não basta parecer pronto. Tem que abrir rápido, funcionar no celular e fazer sentido pra quem nunca viu."
 }

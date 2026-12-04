@@ -105,6 +105,49 @@ function project(p, i) {
       </article>`;
 }
 
+/* Mini-interfaces do bento "Como eu penso". São maquetes em CSS puro:
+   nada de imagem, nada de JS — cada uma se monta sozinha em laço. */
+const MINI = [
+  /* 01 estrutura */
+  `<div class="mk mk--page">
+     <div class="mk__s mk__nav"><i class="dot"></i><span class="b" style="width:34px"></span><span class="pill"></span></div>
+     <div class="mk__s mk__hero"><span class="b b--lg" style="width:62%"></span><span class="b" style="width:44%"></span><span class="pill pill--blue"></span></div>
+     <div class="mk__s mk__cols"><span></span><span></span><span></span></div>
+   </div>`,
+  /* 02 o clique */
+  `<div class="mk mk--cta">
+     <span class="b" style="width:70%"></span><span class="b" style="width:52%"></span>
+     <span class="pill pill--blue"></span>
+   </div>
+   <svg class="tk__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10.4 19z" fill="#fff" stroke="#0a0a12" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+  /* 03 hierarquia */
+  `<div class="mk mk--type">
+     <span class="b t1"></span><span class="b t2"></span>
+     <span class="b t3"></span><span class="b t4"></span><span class="b t5"></span>
+   </div>`,
+  /* 04 o momento */
+  `<div class="mk mk--scroll">
+     <div class="mk__feed">
+       <span class="b" style="width:80%"></span><span class="b" style="width:64%"></span>
+       <div class="mk__arg"><i></i><span class="b"></span></div>
+       <span class="b" style="width:72%"></span><span class="b" style="width:56%"></span>
+       <span class="b" style="width:68%"></span>
+     </div>
+     <span class="mk__track"></span>
+   </div>`,
+  /* 05 interação */
+  `<div class="mk mk--toggle">
+     <div class="mk__row"><span class="mk__sw"></span><span class="bars"><span class="b" style="width:70%"></span><span class="b" style="width:46%"></span></span></div>
+     <div class="mk__row mk__row--b"><span class="mk__sw"></span><span class="bars"><span class="b" style="width:60%"></span><span class="b" style="width:38%"></span></span></div>
+   </div>`,
+  /* 06 a oferta */
+  `<div class="mk mk--plans">
+     <div class="plan"><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill"></span></div>
+     <div class="plan plan--hot"><span class="tagpill"></span><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill pill--blue"></span></div>
+     <div class="plan"><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill"></span></div>
+   </div>`,
+];
+
 function accentTitle(t) {
   const m = String(t || '').match(/^([\s\S]*?)([?!]?)$/);
   return esc(m[1]) + (m[2] ? `<span class="q">${esc(m[2])}</span>` : '');
@@ -124,6 +167,106 @@ function build(c) {
   const count = projects.length === 1 ? '01 criação' : `${pad2(projects.length)} criações`;
   const letters = [...brand].map((ch, i) => `<span style="--i:${i}">${esc(ch)}</span>`).join('');
   const curtain = [0, 1, 2, 3, 4, 5, 6].map(k => `<i style="--k:${k}"></i>`).join('');
+
+  /* ---------------- seções novas (estrutura longa) ---------------- */
+  const ICO = {
+    seta: SVG('<path d="M7 17 17 7M8 7h9v9"/>'),
+    esq: SVG('<path d="M15 18l-6-6 6-6"/>'),
+    dir: SVG('<path d="M9 18l6-6-6-6"/>'),
+  };
+
+  /* 01 · vitrine: os projetos num cilindro 3D */
+  const vitrine = projects.length ? `
+  <section id="vitrine" class="xs">
+    <header class="sec-head reveal"><h2>Vitrine</h2><span class="count">arraste para girar</span></header>
+    <div class="xs__stage" id="xsStage">
+      <div class="xs__glow" aria-hidden="true"></div>
+      <div class="xs__ring" id="xsRing">
+${projects.map((p, i) => `        <article class="xs__card" data-i="${i}">${safeAsset(p.image) ? `<img src="${safeAsset(p.image)}" alt="" loading="lazy" draggable="false">` : ''}<span class="xs__label">${esc(flat(p.name))}</span></article>`).join('\n')}
+      </div>
+    </div>
+    <div class="xs__info">
+      <span class="xs__count"><b id="xsNum">01</b> / ${pad2(projects.length)}</span>
+      <div class="xs__text" id="xsText">
+${projects.map((p, i) => `        <div${i === 0 ? ' class="is-on"' : ''}><div class="xs__name">${esc(flat(p.name))}</div><div class="xs__role">${esc(p.category || '')}</div><div class="xs__desc">${esc(flat(p.description))}</div></div>`).join('\n')}
+      </div>
+      <div class="xs__nav">
+        <button class="icon-btn" id="xsPrev" type="button" aria-label="Projeto anterior">${ICO.esq}</button>
+        <button class="icon-btn" id="xsNext" type="button" aria-label="Próximo projeto">${ICO.dir}</button>
+      </div>
+    </div>
+  </section>` : '';
+
+  /* 02 · como eu penso: bento de mini-interfaces que se montam sozinhas */
+  const pensar = Array.isArray(c.thinking) && c.thinking.length ? `
+  <section id="pensar" class="think">
+    <header class="sec-head reveal"><h2>Como eu penso</h2><span class="count">${pad2(c.thinking.length)} princípios</span></header>
+    <div class="tk__grid reveal" id="tkGrid">
+${c.thinking.slice(0, 6).map((t, i) => `      <article class="tk${i === 0 || i === 5 ? ' tk--wide' : ''}">
+        <div class="tk__viz" aria-hidden="true">${MINI[i] || ''}</div>
+        <div class="tk__body"><span class="tk__no">${pad2(i + 1)}</span><h3 class="tk__t">${esc(flat(t))}</h3></div>
+      </article>`).join('\n')}
+    </div>
+  </section>` : '';
+
+  /* 03 · processo: linha do tempo com anel que preenche sozinho */
+  const etapas = Array.isArray(c.process) ? c.process.slice(0, 6) : [];
+  const processo = etapas.length ? `
+  <section id="processo" class="proc">
+    <header class="sec-head reveal"><h2>Processo</h2><span class="count">${pad2(etapas.length)} etapas</span></header>
+    <div class="proc__track reveal" id="procTrack" role="tablist" aria-label="Etapas do processo">
+      <div class="proc__line" aria-hidden="true"><i id="procFill"></i></div>
+${etapas.map((e, i) => `      <button class="proc__step${i === 0 ? ' is-on' : ''}" type="button" role="tab" aria-selected="${i === 0}"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>${pad2(i + 1)}</span><span class="proc__label">${esc(e.title || '')}</span></button>`).join('\n')}
+    </div>
+    <div class="proc__panel reveal">
+      <div class="proc__big" id="procBig" aria-hidden="true">01</div>
+      <div class="proc__copy" id="procCopy">
+${etapas.map((e, i) => `        <div${i === 0 ? ' class="is-on"' : ''}><h3>${esc(e.title || '')}</h3><p>${esc(flat(e.text))}</p></div>`).join('\n')}
+      </div>
+      <div class="xs__nav">
+        <button class="icon-btn" id="procPrev" type="button" aria-label="Etapa anterior">${ICO.esq}</button>
+        <button class="icon-btn" id="procNext" type="button" aria-label="Próxima etapa">${ICO.dir}</button>
+      </div>
+    </div>
+    <div class="section-curtain section-curtain--to-light" id="curtainLight" aria-hidden="true"></div>
+  </section>` : '';
+
+  /* números da faixa: saem dos próprios projetos, nada inventado */
+  const noAr = projects.filter(p => (p.status || {}).type === 'live').length;
+  const emDev = projects.filter(p => ['wip', 'soon'].includes((p.status || {}).type)).length;
+  /* trunca em vez de arredondar: 99,67 virando 100 daria a entender que
+     está tudo pronto, com um projeto ainda em breve */
+  const media = projects.length
+    ? Math.floor(projects.reduce((s, p) => s + (Number((p.progress || {}).value) || 0), 0) / projects.length)
+    : 0;
+  const numeros = projects.length ? `
+      <div class="band reveal">
+        <div class="band__row">
+          <div class="band__n"><span class="n" data-count="${projects.length}">0</span><span class="l">criações</span></div>
+          <div class="band__n"><span class="n" data-count="${noAr}">0</span><span class="l">no ar</span></div>
+          <div class="band__n"><span class="n" data-count="${emDev}">0</span><span class="l">em produção</span></div>
+          <div class="band__n"><span class="n" data-count="${media}">0</span><span class="l">% médio</span></div>
+        </div>
+      </div>` : '';
+
+  /* 06 · perguntas */
+  const faq = Array.isArray(c.faq) && c.faq.length ? `
+  <section id="faq" class="faq-sec">
+    <header class="sec-head reveal"><h2>Perguntas</h2><span class="count">${pad2(c.faq.length)}</span></header>
+    <div class="faq__list reveal" id="faqList">
+${c.faq.map((f, i) => `      <div class="faq__item">
+        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">${pad2(i + 1)}</span><span class="faq__q">${esc(flat(f.q))}</span><span class="faq__icon" aria-hidden="true"></span></button>
+        <div class="faq__panel"><div><p class="faq__a">${esc(flat(f.a))}</p></div></div>
+      </div>`).join('\n')}
+    </div>
+  </section>` : '';
+
+  /* 07 · posicionamento: frase grande que acende palavra por palavra */
+  const stance = (c.stance || '').trim() ? `
+  <section class="stance" id="posicionamento">
+    <p id="stanceText">${lines(c.stance)}</p>
+  </section>` : '';
+
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -164,6 +307,8 @@ function build(c) {
   <a class="logo" href="#inicio"><img src="assets/logo.png" alt="" onerror="this.remove()"><b>${esc(brand)}</b><span>_</span></a>
   <nav aria-label="Navegação">
     <a href="#inicio" data-spy="inicio">Início</a>
+    <a href="#vitrine" data-spy="vitrine">Vitrine</a>
+    <a href="#processo" data-spy="processo">Processo</a>
     <a href="#projetos" data-spy="projetos">Projetos</a>
     <a href="#contato" class="nav-cta magnetic" data-spy="contato">Contato</a>
   </nav>
@@ -189,33 +334,50 @@ function build(c) {
     <div class="mq-track" aria-hidden="true">${[0, 1].map(() => `<div class="mq-set">${mqWords.map(w => `<span class="mq-w">${esc(w)}</span><i class="mq-s"></i>`).join('')}</div>`).join('')}</div>
   </div>
 
-  <!-- PROJETOS -->
-  <section id="projetos" class="projects">
-    <header class="sec-head reveal">
-      <h2>Projetos</h2>
-      <span class="count">${count}</span>
-    </header>
+  <!-- 01 VITRINE -->${vitrine}
 
-    <div class="list">
+  <!-- 02 COMO EU PENSO -->${pensar}
+
+  <!-- 03 PROCESSO (entrega para o bloco claro) -->${processo}
+
+  <!-- BLOCO CLARO: projetos + números -->
+  <div class="sheet">
+    <section id="projetos" class="projects">
+      <header class="sec-head reveal">
+        <h2>Projetos</h2>
+        <span class="count">${count}</span>
+      </header>
+
+      <div class="list">
 ${projects.map(project).join('\n\n')}
-    </div>
-  </section>
+      </div>
+${numeros}
+      <div class="section-curtain section-curtain--to-dark" id="curtainDark" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <!-- 06 PERGUNTAS -->${faq}
+
+  <!-- 07 POSICIONAMENTO -->${stance}
 
   <!-- CONTATO -->
   <section id="contato" class="contact">
-    <header class="sec-head reveal">
-      <h2>${accentTitle(contact.title)}</h2>
-    </header>
-    <p class="lead reveal">${esc(contact.lead)}</p>
+    <div class="cta__card reveal">
+      <header class="sec-head sec-head--center">
+        <h2>${accentTitle(contact.title)}</h2>
+      </header>
+      <p class="lead">${esc(contact.lead)}</p>
 
-    <div class="socials reveal">
+      <div class="socials">
 ${socials(contact.links)}
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
   <span>${esc(c.footer)}</span>
+  <div class="foot__mark" aria-hidden="true"><img src="assets/logo.png" alt=""></div>
 </footer>
 </body>
 </html>
