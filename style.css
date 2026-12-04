@@ -305,12 +305,20 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
    ===================================================================== */
 
 /* ---------- fundo: brilho roxo que gira bem devagar (1 camada) ------ */
-.glow{position:fixed;inset:-30%;z-index:-1;pointer-events:none;will-change:transform;
+/* O brilho girava o tempo todo: rotação reamostra a camada inteira a
+   cada quadro e era o que mais pesava. Agora ele só desliza, e só
+   enquanto você rola — translate é a transformação mais barata. */
+.glow{position:fixed;inset:-14%;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(38% 30% at 30% 28%,#7c3aed2e,transparent 68%),
-    radial-gradient(32% 26% at 72% 62%,#a78bfa1f,transparent 70%);
-  animation:girar 90s linear infinite}
-@keyframes girar{to{transform:rotate(360deg)}}
+    radial-gradient(40% 32% at 26% 24%,#7c3aed33,transparent 68%),
+    radial-gradient(34% 28% at 76% 64%,#a78bfa24,transparent 70%),
+    radial-gradient(30% 26% at 58% 96%,#6d28d926,transparent 72%)}
+@supports (animation-timeline:scroll()){
+  .glow{animation:brilhoAnda linear both;
+    animation-timeline:scroll(root block);animation-range:0 100%}
+  @keyframes brilhoAnda{
+    from{transform:translate3d(-5%,-4%,0)}to{transform:translate3d(5%,6%,0)}}
+}
 
 /* ---------- barra de progresso da rolagem (CSS puro, sem JS) -------- */
 .progress{position:fixed;top:0;left:0;z-index:60;width:100%;height:2px;transform-origin:0 50%;
@@ -385,26 +393,118 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 @keyframes metadeA{from{opacity:0;transform:translate(-30px,-19px)}to{opacity:1;transform:none}}
 @keyframes metadeB{from{opacity:0;transform:translate(30px,19px)}to{opacity:1;transform:none}}
 
-/* ---------- parallax na rolagem: tocado pela GPU, não por JS --------- */
+/* =====================================================================
+   MOVIMENTO DE ROLAGEM
+   Tudo aqui é animation-timeline: quem toca é o compositor, fora da
+   thread principal. Por isso dá pra exagerar sem travar — nenhuma
+   linha de JavaScript roda enquanto você rola.
+
+   Divisão de trabalho para nada brigar:
+     transform  -> movimento de rolagem
+     translate  -> hover
+     clip-path  -> fixo, nunca animado
+   ===================================================================== */
 @supports (animation-timeline:view()){
-  /* fora as que usam object-fit:contain: ampliar cortaria a imagem */
-  .win-body:not(.contain)>img:not(.mark):not(.bk){animation:parimg linear both;
+
+  /* o hero some conforme a página desce */
+  .hero-in{animation:heroSai linear both;
+    animation-timeline:scroll(root block);animation-range:0 92vh}
+  @keyframes heroSai{
+    0%{transform:none;opacity:1}
+    70%{opacity:.5}
+    100%{transform:translateY(-78px);opacity:0}}
+
+  /* os cards sobem, se endireitam no centro e saem por cima */
+  .proj{perspective:1400px}
+  .win{animation:cardSobe linear both;
     animation-timeline:view();animation-range:cover 0% cover 100%}
-  @keyframes parimg{from{transform:translateY(-3.5%) scale(1.08)}to{transform:translateY(3.5%) scale(1.08)}}
-  .bignum{animation:parnum linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
-  @keyframes parnum{from{transform:translateY(20px)}to{transform:translateY(-20px)}}
+  /* sem scale: ampliar reamostra a textura do card a cada posição da
+     rolagem. translate e rotação a GPU resolve só transformando. */
+  @keyframes cardSobe{
+    0%{transform:translateY(86px) rotateX(8deg);opacity:.3}
+    38%,62%{transform:none;opacity:1}
+    100%{transform:translateY(-86px) rotateX(-8deg);opacity:.3}}
+
+  /* a coluna de texto anda em outra velocidade: é isso que cria o relevo */
+  .proj-info{animation:infoSobe linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes infoSobe{
+    0%{transform:translateY(46px);opacity:.35}
+    40%,60%{transform:none;opacity:1}
+    100%{transform:translateY(-46px);opacity:.35}}
+
+  /* o número vai na contramão, bem mais rápido */
+  .bignum{animation:numSobe linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes numSobe{from{transform:translateY(-64px)}to{transform:translateY(64px)}}
+
+  /* a imagem desliza dentro da moldura */
+  .win-body:not(.contain)>img:not(.mark):not(.bk){animation:imgDesliza linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes imgDesliza{
+    from{transform:translateY(-7%) scale(1.14)}to{transform:translateY(7%) scale(1.14)}}
+
+  /* título de seção atravessa de lado; a contagem vai pro outro lado */
+  .sec-head h2{animation:tituloAnda linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes tituloAnda{from{transform:translateX(-72px)}to{transform:translateX(72px)}}
+  .sec-head .count{animation:contaAnda linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes contaAnda{from{transform:translateX(48px)}to{transform:translateX(-48px)}}
+
+  /* a faixa de texto também anda com a rolagem, por cima do laço de tempo */
+  .mq-set{animation:faixaRola linear both;
+    animation-timeline:scroll(root block);animation-range:0 100%}
+  @keyframes faixaRola{from{transform:translateX(130px)}to{transform:translateX(-130px)}}
+
+  /* contato: texto e ícones sobem escalonados */
+  .lead{animation:sobeLeve linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes sobeLeve{from{transform:translateY(40px)}to{transform:translateY(-40px)}}
+  .soc{animation:socSobe linear both;animation-timeline:view()}
+  @keyframes socSobe{
+    from{transform:translateY(62px) rotate(-5deg)}
+    to{transform:translateY(-62px) rotate(5deg)}}
+  .soc:nth-child(1){animation-range:cover -6% cover 106%}
+  .soc:nth-child(2){animation-range:cover -2% cover 102%}
+  .soc:nth-child(3){animation-range:cover 2% cover 98%}
+  .soc:nth-child(4){animation-range:cover 6% cover 94%}
+  footer{animation:sobeLeve linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+
+  /* com o movimento de rolagem cuidando da entrada, as transições de
+     aparecer sairiam por cima dele: ficam só onde ele não chega */
+  .proj .proj-info,.proj .win,.socials .soc,.reveal.lead{
+    opacity:1;transform:none;transition:none}
+
+  /* no celular o card ocupa a tela toda: exagerar aqui atrapalha a leitura */
+  @media (max-width:860px){
+    @keyframes cardSobe{
+      0%{transform:translateY(36px);opacity:.5}
+      40%,60%{transform:none;opacity:1}
+      100%{transform:translateY(-36px);opacity:.5}}
+    @keyframes infoSobe{
+      0%{transform:translateY(22px);opacity:.6}
+      40%,60%{transform:none;opacity:1}
+      100%{transform:translateY(-22px);opacity:.6}}
+    @keyframes numSobe{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+    @keyframes tituloAnda{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+    @keyframes contaAnda{from{transform:translateX(16px)}to{transform:translateX(-16px)}}
+    @keyframes socSobe{from{transform:translateY(30px)}to{transform:translateY(-30px)}}
+    @keyframes faixaRola{from{transform:translateX(60px)}to{transform:translateX(-60px)}}
+  }
 }
 
 /* ---------- hover ---------------------------------------------------- */
 .win{transition:opacity .9s .18s var(--ease),transform .45s var(--ease),border-color .35s,box-shadow .45s}
-.proj .win:hover{transform:translateY(-6px);border-color:var(--rx-line);
+.proj .win:hover{translate:0 -6px;border-color:var(--rx-line);
   box-shadow:0 30px 70px -40px #7c3aed,0 0 0 1px #a78bfa1f}
 .win-body>img:not(.mark):not(.bk){transition:filter .5s var(--ease)}
 .proj .win:hover .win-body>img:not(.mark):not(.bk){filter:brightness(1.08)}
 .btn,.link,.nav-cta,.soc,.g-nav{transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
-.btn:hover,.link:hover,.nav-cta:hover{transform:translateY(-2px)}
-.btn:active,.link:active,.nav-cta:active,.soc:active{transform:translateY(0) scale(.97)}
-.soc:hover{transform:translateY(-4px)}
+.btn:hover,.link:hover,.nav-cta:hover{translate:0 -2px}
+.btn:active,.link:active,.nav-cta:active,.soc:active{translate:0 0;scale:.97}
+.soc:hover{translate:0 -4px}
 .logo img{transition:height .35s var(--ease),transform .4s var(--ease)}
 .logo:hover img{transform:rotate(-8deg) scale(1.08)}
 .hero-logo{animation:flutua 7s 1.2s ease-in-out infinite}
@@ -416,7 +516,10 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 .chip.soon i,.chip.wip i{animation:pisca 1.8s ease-in-out infinite}
 
 /* ---------- clique: só nos botões, e só enquanto dura --------------- */
-.btn,.link,.nav-cta,.soc,.g-nav{position:relative;overflow:hidden}
+/* .g-nav fica de fora do position:relative: ela já é absolute, e trocar
+   isso jogava as duas setas empilhadas no canto esquerdo */
+.btn,.link,.nav-cta,.soc{position:relative;overflow:hidden}
+.g-nav{overflow:hidden}
 .onda{position:absolute;z-index:0;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,#ffffff5e,#ffffff00 70%);
   transform:translate(-50%,-50%) scale(0);animation:onda .55s var(--ease) forwards}
