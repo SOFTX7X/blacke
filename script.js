@@ -9,6 +9,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const body = document.body, root = document.documentElement;
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
   /* ---------- brilho roxo do fundo: uma camada, só gira ------------- */
   if (!reduce) {
@@ -61,6 +62,53 @@
     });
   }
 
+  /* ---------- cortina entre seções (sobe por cima da que sai) -------- */
+  if (!reduce) {
+    ['.hero', '#projetos'].forEach(sel => {
+      const s = $(sel);
+      if (!s) return;
+      const c = document.createElement('i');
+      c.className = 'corte';
+      c.setAttribute('aria-hidden', 'true');
+      s.appendChild(c);
+    });
+  }
+
+  /* ---------- palavras do contato acendem conforme a rolagem --------- */
+  (function () {
+    const lead = $('.lead');
+    if (!lead || reduce) return;
+    let pi = 0;
+    const saida = [];
+    [...lead.childNodes].forEach(no => {
+      if (no.nodeType === 3) {
+        no.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (!t.trim()) { saida.push(' '); return; }
+          saida.push(`<span class="pw" style="--pi:${pi++}">${esc(t)}</span>`);
+        });
+      } else if (no.nodeType === 1) {
+        saida.push(no.outerHTML);
+      }
+    });
+    lead.innerHTML = saida.join('');
+  })();
+
+  /* ---------- borda acesa seguindo o ponteiro nas janelas ------------ */
+  if (!reduce && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    $$('.win').forEach(w => {
+      const luz = document.createElement('i');
+      luz.className = 'luz';
+      luz.setAttribute('aria-hidden', 'true');
+      w.appendChild(luz);
+      w.addEventListener('pointermove', e => {
+        const r = w.getBoundingClientRect();
+        w.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        w.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
   /* ---------- frase do hero: texto fixo, sem digitação --------------- */
   const typed = $('#typed');
   if (typed) {
@@ -84,7 +132,7 @@
   }
 
   /* ---------- porcentagem sobe até o valor, uma vez ------------------ */
-  $$('.prog em[data-count]').forEach(el => {
+  $$('[data-count]').forEach(el => {
     const fim = +el.dataset.count;
     if (reduce || !('IntersectionObserver' in window)) { el.textContent = fim; return; }
     el.textContent = '0';
@@ -98,7 +146,7 @@
         if (k < 1) requestAnimationFrame(passo);
       })(t0);
     }, { threshold: .6 });
-    io.observe(el.closest('.prog') || el);
+    io.observe(el.closest('.prog') || el.closest('.band') || el);
   });
 
   /* ---------- cabeçalho: compacta ao rolar, esconde ao descer -------- */
@@ -121,7 +169,9 @@
     const links = $$('nav a[href^="#"]');
     if (!links.length || !('IntersectionObserver' in window)) return;
     const hero = $('.hero');
-    const pares = [['inicio', $('#inicio') || hero], ['projetos', $('#projetos')], ['contato', $('#contato')]];
+    const pares = links
+      .map(l => l.getAttribute('href').slice(1))
+      .map(n => [n, n === 'inicio' ? (document.getElementById('inicio') || hero) : document.getElementById(n)]);
     const spy = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       const nome = e.target.dataset.sec;
@@ -234,6 +284,215 @@
       setTimeout(() => o.remove(), 560);
     }, { passive: true });
   }
+
+  /* ---------- 01 VITRINE: coverflow com arrasto ---------------------- */
+  (function () {
+    const stage = $('#xsStage'), ring = $('#xsRing');
+    if (!stage || !ring) return;
+    const cards = $$('.xs__card', ring);
+    const textos = $$('#xsText > div');
+    const num = $('#xsNum');
+    const n = cards.length;
+    if (!n) return;
+    let cur = 0;
+
+    /* distância em passos até o cartão do meio, pelo caminho mais curto */
+    const volta = o => { while (o > n / 2) o -= n; while (o < -n / 2) o += n; return o; };
+
+    function montar() {
+      const w = stage.clientWidth;
+      const cw = Math.round(Math.min(330, Math.max(200, w * 0.44)));
+      const vao = cw * 0.76, fundo = cw * 0.55, giro = 34;
+      cards.forEach((c, i) => {
+        const o = volta(i - cur), a = Math.abs(o);
+        c.style.setProperty('--cw', cw + 'px');
+        c.style.setProperty('--d', a.toFixed(2));
+        c.style.transform =
+          `translate(-50%,-50%) translateX(${(o * vao).toFixed(1)}px) ` +
+          `translateZ(${(-a * fundo).toFixed(1)}px) rotateY(${(-o * giro).toFixed(1)}deg)`;
+        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.classList.toggle('is-center', o === 0);
+      });
+      textos.forEach((t, i) => t.classList.toggle('is-on', i === cur));
+      if (num) num.textContent = String(cur + 1).padStart(2, '0');
+    }
+    const ir = d => { cur = (cur + d + n) % n; montar(); };
+
+    const prev = $('#xsPrev'), next = $('#xsNext');
+    if (prev) prev.addEventListener('click', () => ir(-1));
+    if (next) next.addEventListener('click', () => ir(1));
+    cards.forEach((c, i) => c.addEventListener('click', () => {
+      if (arrastou) return;
+      if (i !== cur) { cur = i; montar(); }
+    }));
+
+    /* arrasto */
+    let x0 = null, acc = 0, arrastou = false;
+    stage.addEventListener('pointerdown', e => { x0 = e.clientX; acc = 0; arrastou = false; });
+    stage.addEventListener('pointermove', e => {
+      if (x0 == null) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 8) arrastou = true;
+      const passo = Math.max(60, stage.clientWidth * 0.12);
+      if (Math.abs(dx - acc) > passo) { ir(dx > acc ? -1 : 1); acc = dx; }
+    });
+    const solta = () => { x0 = null; setTimeout(() => { arrastou = false; }, 60); };
+    stage.addEventListener('pointerup', solta);
+    stage.addEventListener('pointercancel', solta);
+    stage.addEventListener('pointerleave', solta);
+
+    stage.tabIndex = 0;
+    stage.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') ir(1);
+      else if (e.key === 'ArrowLeft') ir(-1);
+    });
+    addEventListener('resize', montar);
+    montar();
+  })();
+
+  /* ---------- 02 bento: as maquetes só animam quando estão na tela --- */
+  (function () {
+    const grid = $('#tkGrid');
+    if (!grid || !('IntersectionObserver' in window)) { if (grid) grid.classList.add('is-live'); return; }
+    new IntersectionObserver(es => es.forEach(e => {
+      grid.classList.toggle('is-live', e.isIntersecting);
+    }), { threshold: .04 }).observe(grid);
+  })();
+
+  /* ---------- 01 serviços: mesma regra, as maquetes pausam fora da tela */
+  (function () {
+    const grid = $('#svcGrid');
+    if (!grid || !('IntersectionObserver' in window)) { if (grid) grid.classList.add('is-live'); return; }
+    new IntersectionObserver(es => es.forEach(e => {
+      grid.classList.toggle('is-live', e.isIntersecting);
+    }), { threshold: .04 }).observe(grid);
+  })();
+
+  /* ---------- 03 PROCESSO: linha do tempo que anda sozinha ----------- */
+  (function () {
+    const steps = $$('#procTrack .proc__step');
+    if (!steps.length) return;
+    const copies = $$('#procCopy > div');
+    const big = $('#procBig'), fill = $('#procFill');
+    const DUR = 6000;
+    let cur = 0, timer = null, visivel = false;
+
+    function set(i) {
+      cur = (i + steps.length) % steps.length;
+      steps.forEach((s, j) => {
+        s.classList.toggle('is-on', j === cur);
+        s.classList.toggle('is-done', j < cur);
+        s.classList.remove('is-timing');
+        s.setAttribute('aria-selected', j === cur ? 'true' : 'false');
+      });
+      copies.forEach((c, j) => c.classList.toggle('is-on', j === cur));
+      if (big) big.textContent = String(cur + 1).padStart(2, '0');
+      if (fill) fill.style.width = (cur / Math.max(1, steps.length - 1) * 100) + '%';
+      recomeca();
+    }
+    function recomeca() {
+      clearTimeout(timer);
+      steps[cur].classList.remove('is-timing');
+      if (reduce || !visivel) return;
+      void steps[cur].offsetWidth;            /* reinicia o anel */
+      steps[cur].style.setProperty('--dur', DUR + 'ms');
+      steps[cur].classList.add('is-timing');
+      timer = setTimeout(() => set(cur + 1), DUR);
+    }
+    steps.forEach((s, j) => s.addEventListener('click', () => set(j)));
+    const p = $('#procPrev'), nx = $('#procNext');
+    if (p) p.addEventListener('click', () => set(cur - 1));
+    if (nx) nx.addEventListener('click', () => set(cur + 1));
+    set(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => {
+        visivel = e.isIntersecting; recomeca();
+      }), { threshold: .05 }).observe($('#procTrack'));
+    } else { visivel = true; recomeca(); }
+  })();
+
+  /* ---------- 01 SERVIÇOS: luz seguindo o cursor --------------------- */
+  (function () {
+    const cards = $$('.svc');
+    if (!cards.length || reduce || matchMedia('(hover:none)').matches) return;
+    cards.forEach(c => {
+      c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  })();
+
+  /* ---------- 07 NOTAS: carrossel que troca sozinho ------------------- */
+  (function () {
+    const cards = $$('#ts .ts__card');
+    if (!cards.length) return;
+    const dots = $$('#tsDots button');
+    const num = $('#tsNum');
+    const DUR = 5200;
+    let cur = 0, timer = null, visivel = false;
+
+    function set(i) {
+      cur = (i + cards.length) % cards.length;
+      cards.forEach((c, j) => c.classList.toggle('is-on', j === cur));
+      dots.forEach((d, j) => { d.classList.toggle('is-on', j === cur); d.setAttribute('aria-selected', j === cur ? 'true' : 'false'); });
+      if (num) num.textContent = String(cur + 1).padStart(2, '0');
+      recomeca();
+    }
+    function recomeca() {
+      clearTimeout(timer);
+      if (reduce || !visivel || cards.length < 2) return;
+      timer = setTimeout(() => set(cur + 1), DUR);
+    }
+    dots.forEach((d, j) => d.addEventListener('click', () => set(j)));
+    set(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => {
+        visivel = e.isIntersecting; recomeca();
+      }), { threshold: .2 }).observe($('#ts'));
+    } else { visivel = true; recomeca(); }
+  })();
+
+  /* ---------- 06 FAQ: sanfona ---------------------------------------- */
+  (function () {
+    const itens = $$('#faqList .faq__item');
+    itens.forEach(it => {
+      const row = $('.faq__row', it);
+      row.addEventListener('click', () => {
+        const abrir = !it.classList.contains('is-open');
+        itens.forEach(o => {
+          o.classList.remove('is-open');
+          $('.faq__row', o).setAttribute('aria-expanded', 'false');
+        });
+        if (abrir) { it.classList.add('is-open'); row.setAttribute('aria-expanded', 'true'); }
+      });
+    });
+  })();
+
+  /* ---------- 07 POSICIONAMENTO: palavra por palavra ----------------- */
+  (function () {
+    const p = $('#stanceText');
+    if (!p || reduce) return;
+    let pi = 0;
+    (function quebra(no) {
+      [...no.childNodes].forEach(f => {
+        if (f.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          f.textContent.split(/(\s+)/).forEach(parte => {
+            if (!parte) return;
+            if (!parte.trim()) { frag.appendChild(document.createTextNode(parte)); return; }
+            const s = document.createElement('span');
+            s.className = 'sw';
+            s.style.setProperty('--pi', pi++);
+            s.textContent = parte;
+            frag.appendChild(s);
+          });
+          no.replaceChild(frag, f);
+        } else if (f.nodeType === 1) quebra(f);
+      });
+    })(p);
+  })();
 
   /* ---------- tela fixa: sem zoom por gesto, sem arrastar imagem ----- */
   (function () {
