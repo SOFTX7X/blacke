@@ -35,7 +35,7 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
 
 /* nada de fundo animado */
-#bg,.grain,.spot,.progress,.curtain,.fx,.sky{display:none!important}
+#bg,.grain,.spot,.curtain,.fx,.sky{display:none!important}
 
 /* fundo parado: um leve roxo nos cantos, resto quase preto */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -131,7 +131,7 @@ section:not(.hero){padding:clamp(40px,6vw,68px) clamp(18px,6vw,80px);max-width:1
 .proj:nth-child(even) .proj-info{order:2}
 .proj-info{display:flex;flex-direction:column;gap:15px;min-width:0}
 .bignum{display:block;font-family:var(--display);font-weight:900;line-height:.9;
-  font-size:clamp(3rem,6.5vw,5rem);color:transparent;-webkit-text-stroke:1px #a78bfa47;margin-bottom:2px}
+  font-size:clamp(3rem,6.5vw,5rem);color:transparent;-webkit-text-stroke:1px #a78bfa47;margin-bottom:34px}
 .proj-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.7rem;letter-spacing:.22em;color:var(--mute)}
 .cat{position:relative;padding-left:14px}
 .cat::before{content:"";position:absolute;left:0;top:50%;width:7px;height:1px;background:var(--rx)}
@@ -295,4 +295,388 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
   .glitch .ch,.intro-core img,.intro-word span,.intro-core small{opacity:1;transform:none}
   .intro{display:none}
   html{scroll-behavior:auto}
+}
+
+/* =====================================================================
+   ANIMAÇÕES — v6
+   Regra da casa: só transform e opacity, e nada que rode na thread
+   principal a cada quadro. A rolagem usa animation-timeline, que o
+   navegador toca na GPU; as entradas tocam uma vez e acabam.
+   ===================================================================== */
+
+/* ---------- fundo: brilho roxo que gira bem devagar (1 camada) ------ */
+/* O brilho girava o tempo todo: rotação reamostra a camada inteira a
+   cada quadro e era o que mais pesava. Agora ele só desliza, e só
+   enquanto você rola — translate é a transformação mais barata. */
+.glow{position:fixed;inset:-14%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(40% 32% at 26% 24%,#7c3aed33,transparent 68%),
+    radial-gradient(34% 28% at 76% 64%,#a78bfa24,transparent 70%),
+    radial-gradient(30% 26% at 58% 96%,#6d28d926,transparent 72%)}
+@supports (animation-timeline:scroll()){
+  .glow{animation:brilhoAnda linear both;
+    animation-timeline:scroll(root block);animation-range:0 100%}
+  @keyframes brilhoAnda{
+    from{transform:translate3d(-5%,-4%,0)}to{transform:translate3d(5%,6%,0)}}
+}
+
+/* ---------- barra de progresso da rolagem (CSS puro, sem JS) -------- */
+.progress{position:fixed;top:0;left:0;z-index:60;width:100%;height:2px;transform-origin:0 50%;
+  transform:scaleX(0);background:linear-gradient(90deg,var(--rx-d),var(--rx),#d6ccff)}
+@supports (animation-timeline:scroll()){
+  .progress{animation:barra linear;animation-timeline:scroll(root block)}
+  @keyframes barra{to{transform:scaleX(1)}}
+}
+
+/* ---------- faixa de texto correndo ---------------------------------- */
+.mq-track{animation:faixa 58s linear infinite}
+@keyframes faixa{to{transform:translate3d(-50%,0,0)}}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq-w{transition:color .4s}
+.mq:hover .mq-w{color:#a9a9bb}
+
+/* ---------- entradas: tocam uma vez e somem do caminho --------------- */
+.reveal{opacity:0;transform:translateY(26px);
+  transition:opacity .75s var(--ease),transform .75s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.proj .proj-info{opacity:0;transform:translateY(22px);transition:opacity .8s .1s var(--ease),transform .8s .1s var(--ease)}
+.proj .win{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .9s .18s var(--ease),transform .9s .18s var(--ease)}
+.proj.in .proj-info,.proj.in .win{opacity:1;transform:none}
+.socials .soc{opacity:0;transform:translateY(20px);
+  transition:opacity .6s var(--ease),transform .6s var(--ease),color .25s,background .25s,border-color .25s}
+.socials.in .soc{opacity:1;transform:none}
+.socials.in .soc:nth-child(1){transition-delay:.05s}
+.socials.in .soc:nth-child(2){transition-delay:.13s}
+.socials.in .soc:nth-child(3){transition-delay:.21s}
+.socials.in .soc:nth-child(4){transition-delay:.29s}
+
+/* a janela abre com uma cortina que desliza.
+   Antes era clip-path: bonito, mas obriga a redesenhar a imagem inteira
+   a cada quadro da transição. Em transform a GPU resolve sozinha. */
+.win-body::after{content:"";position:absolute;top:-25%;bottom:-25%;left:-12%;right:-12%;
+  z-index:6;pointer-events:none;background:var(--bg2);
+  box-shadow:-1px 0 0 var(--rx),-10px 0 30px #a78bfa5c;
+  transform:skewX(-14deg) translateX(0);
+  transition:transform 1.05s .22s cubic-bezier(.72,0,.2,1)}
+.proj.in .win-body::after{transform:skewX(-14deg) translateX(135%)}
+
+/* lamina passando por cima do card no hover */
+.win-body::before{content:"";position:absolute;top:-30%;bottom:-30%;left:-90px;width:46px;z-index:5;
+  pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,#ffffff1f,#ffffffa3,#ffffff1f,transparent);
+  transform:skewX(-14deg) translateX(0);
+  transition:transform .75s var(--ease),opacity .25s}
+.proj .win:hover .win-body::before{opacity:1;transform:skewX(-14deg) translateX(1100px)}
+
+/* ---------- CORTE DE KATANA: a assinatura do site --------------------
+   O titulo e duplicado em duas metades recortadas na diagonal (clip-path
+   fixo, nunca animado) e as metades entram deslizando em sentidos
+   opostos, com um brilho de lamina passando. So transform e opacity. */
+.cut{position:relative;display:inline-block}
+.cut>span{display:block}
+.cut .a,.cut .b{opacity:0}
+.cut .a{clip-path:polygon(0 0,100% 0,100% 34%,0 66%)}
+.cut .b{position:absolute;inset:0;clip-path:polygon(0 66%,100% 34%,100% 100%,0 100%)}
+.cut .lam{position:absolute;top:50%;left:-12%;width:124%;height:2px;margin-top:-1px;
+  background:linear-gradient(90deg,transparent,#fff,var(--rx),transparent);
+  transform:rotate(-6.5deg) scaleX(0);transform-origin:0 50%;opacity:0;
+  box-shadow:0 0 12px var(--rx)}
+.in .cut .lam{animation:lamina .5s var(--ease) forwards}
+.in .cut .a{animation:metadeA .62s .16s var(--ease) forwards}
+.in .cut .b{animation:metadeB .62s .16s var(--ease) forwards}
+@keyframes lamina{
+  0%{transform:rotate(-6.5deg) scaleX(0);transform-origin:0 50%;opacity:1}
+  55%{transform:rotate(-6.5deg) scaleX(1);transform-origin:0 50%;opacity:1}
+  56%{transform:rotate(-6.5deg) scaleX(1);transform-origin:100% 50%;opacity:1}
+  100%{transform:rotate(-6.5deg) scaleX(0);transform-origin:100% 50%;opacity:0}
+}
+@keyframes metadeA{from{opacity:0;transform:translate(-30px,-19px)}to{opacity:1;transform:none}}
+@keyframes metadeB{from{opacity:0;transform:translate(30px,19px)}to{opacity:1;transform:none}}
+
+/* =====================================================================
+   MOVIMENTO DE ROLAGEM
+   Tudo aqui é animation-timeline: quem toca é o compositor, fora da
+   thread principal. Por isso dá pra exagerar sem travar — nenhuma
+   linha de JavaScript roda enquanto você rola.
+
+   Divisão de trabalho para nada brigar:
+     transform  -> movimento de rolagem
+     translate  -> hover
+     clip-path  -> fixo, nunca animado
+   ===================================================================== */
+@supports (animation-timeline:view()){
+
+  /* o hero some conforme a página desce */
+  .hero-in{animation:heroSai linear both;
+    animation-timeline:scroll(root block);animation-range:0 92vh}
+  @keyframes heroSai{
+    0%{transform:none;opacity:1}
+    60%{opacity:.6}
+    100%{transform:translateY(-150px) scale(.86);opacity:0}}
+  .hero-logo{animation:logoSai linear both;
+    animation-timeline:scroll(root block);animation-range:0 92vh}
+  @keyframes logoSai{to{transform:translateY(-60px) rotate(-22deg) scale(.6)}}
+
+  /* os cards sobem, se endireitam no centro e saem por cima */
+  .proj{perspective:1100px;perspective-origin:50% 50%}
+  .win{animation:cardSobe linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  /* sem scale: ampliar reamostra a textura do card a cada posição da
+     rolagem. translate e rotação a GPU resolve só transformando. */
+  @keyframes cardSobe{
+    0%{transform:translateY(150px) translateZ(-180px) rotateX(15deg) rotateY(var(--gi,0deg));opacity:.26}
+    40%,60%{transform:none;opacity:1}
+    100%{transform:translateY(-150px) translateZ(-180px) rotateX(-15deg) rotateY(calc(var(--gi,0deg) * -1));opacity:.26}}
+
+  /* a coluna de texto anda em outra velocidade: é isso que cria o relevo */
+  .proj-info{animation:infoSobe linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes infoSobe{
+    0%{transform:translateY(92px) translateX(var(--li2,0px));opacity:.28}
+    42%,58%{transform:none;opacity:1}
+    100%{transform:translateY(-92px) translateX(var(--li2,0px));opacity:.28}}
+
+  /* as linhas do texto abrem em leque e fecham no centro */
+  .proj-info>.proj-meta{--li2:-46px}
+  .proj-info>h3{--li2:-24px}
+  .proj-info>p{--li2:26px}
+  .proj-info>.prog{--li2:44px}
+  .proj-info>.link{--li2:62px}
+  /* as linhas usam um leque próprio: forte na horizontal, curto na
+     vertical. Com os ±92px do bloco inteiro elas se atropelavam. */
+  .proj-info>.proj-meta,.proj-info>h3,.proj-info>p,.proj-info>.prog,.proj-info>.link{
+    animation:leque linear both;animation-timeline:view()}
+  @keyframes leque{
+    0%{transform:translate(var(--li2,0px),22px);opacity:.45}
+    42%,58%{transform:none;opacity:1}
+    100%{transform:translate(var(--li2,0px),-22px);opacity:.45}}
+  .proj-info>.proj-meta{animation-range:cover -8% cover 108%}
+  .proj-info>h3{animation-range:cover -4% cover 104%}
+  .proj-info>p{animation-range:cover 0% cover 100%}
+  .proj-info>.prog{animation-range:cover 4% cover 96%}
+  .proj-info>.link{animation-range:cover 8% cover 92%}
+
+  /* o card entra girando do seu lado */
+  .proj:nth-child(odd) .win{--gi:9deg}
+  .proj:nth-child(even) .win{--gi:-9deg}
+
+  /* o número vai na contramão, bem mais rápido */
+  .bignum{animation:numSobe linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes numSobe{from{transform:translateY(-52px) rotate(-5deg)}to{transform:translateY(52px) rotate(5deg)}}
+
+  /* a imagem desliza dentro da moldura */
+  .win-body:not(.contain)>img:not(.mark):not(.bk){animation:imgDesliza linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes imgDesliza{
+    from{transform:translateY(-12%) scale(1.26)}to{transform:translateY(12%) scale(1.26)}}
+
+  /* título de seção atravessa de lado; a contagem vai pro outro lado */
+  .sec-head h2{animation:tituloAnda linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes tituloAnda{from{transform:translateX(-170px) skewX(5deg)}to{transform:translateX(170px) skewX(-5deg)}}
+  .sec-head .count{animation:contaAnda linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes contaAnda{from{transform:translateX(120px)}to{transform:translateX(-120px)}}
+
+  /* a faixa de texto também anda com a rolagem, por cima do laço de tempo */
+  .mq-set{animation:faixaRola linear both;
+    animation-timeline:scroll(root block);animation-range:0 100%}
+  .mq{animation:faixaInclina linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes faixaInclina{
+    from{transform:skewY(2.2deg) translateY(26px)}
+    to{transform:skewY(-2.2deg) translateY(-26px)}}
+  @keyframes faixaRola{from{transform:translateX(420px)}to{transform:translateX(-420px)}}
+
+  /* contato: texto e ícones sobem escalonados */
+  .lead{animation:sobeLeve linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes sobeLeve{from{transform:translateY(80px)}to{transform:translateY(-80px)}}
+  .soc{animation:socSobe linear both;animation-timeline:view()}
+  @keyframes socSobe{
+    from{transform:translateY(130px) rotate(-14deg) scale(.86)}
+    to{transform:translateY(-130px) rotate(14deg) scale(.86)}}
+  .soc:nth-child(1){animation-range:cover -6% cover 106%}
+  .soc:nth-child(2){animation-range:cover -2% cover 102%}
+  .soc:nth-child(3){animation-range:cover 2% cover 98%}
+  .soc:nth-child(4){animation-range:cover 6% cover 94%}
+  footer{animation:sobeLeve linear both;
+    animation-timeline:view();animation-range:cover 0% cover 100%}
+
+  /* com o movimento de rolagem cuidando da entrada, as transições de
+     aparecer sairiam por cima dele: ficam só onde ele não chega */
+  .proj .proj-info,.proj .win,.socials .soc,.reveal.lead{
+    opacity:1;transform:none;transition:none}
+
+  /* no celular o card ocupa a tela toda: exagerar aqui atrapalha a leitura */
+  @media (max-width:860px){
+    .proj{perspective:800px}
+    @keyframes cardSobe{
+      0%{transform:translateY(70px) rotateX(9deg);opacity:.32}
+      42%,58%{transform:none;opacity:1}
+      100%{transform:translateY(-70px) rotateX(-9deg);opacity:.32}}
+    @keyframes infoSobe{
+      0%{transform:translateY(46px);opacity:.38}
+      42%,58%{transform:none;opacity:1}
+      100%{transform:translateY(-46px);opacity:.38}}
+    @keyframes numSobe{from{transform:translateY(-34px) rotate(-4deg)}to{transform:translateY(34px) rotate(4deg)}}
+    @keyframes tituloAnda{from{transform:translateX(-56px)}to{transform:translateX(56px)}}
+    @keyframes contaAnda{from{transform:translateX(40px)}to{transform:translateX(-40px)}}
+    @keyframes socSobe{from{transform:translateY(64px) rotate(-8deg)}to{transform:translateY(-64px) rotate(8deg)}}
+    @keyframes faixaRola{from{transform:translateX(190px)}to{transform:translateX(-190px)}}
+  }
+}
+
+/* ---------- hover ---------------------------------------------------- */
+.win{transition:opacity .9s .18s var(--ease),transform .45s var(--ease),border-color .35s,box-shadow .45s}
+.proj .win:hover{translate:0 -6px;border-color:var(--rx-line);
+  box-shadow:0 30px 70px -40px #7c3aed,0 0 0 1px #a78bfa1f}
+.win-body>img:not(.mark):not(.bk){transition:filter .5s var(--ease)}
+.proj .win:hover .win-body>img:not(.mark):not(.bk){filter:brightness(1.08)}
+.btn,.link,.nav-cta,.soc,.g-nav{transition:background .25s,color .25s,border-color .25s,transform .25s var(--ease)}
+.btn:hover,.link:hover,.nav-cta:hover{translate:0 -2px}
+.btn:active,.link:active,.nav-cta:active,.soc:active{translate:0 0;scale:.97}
+.soc:hover{translate:0 -4px}
+.logo img{transition:height .35s var(--ease),transform .4s var(--ease)}
+.logo:hover img{transform:rotate(-8deg) scale(1.08)}
+.hero-logo{animation:flutua 7s 1.2s ease-in-out infinite}
+@keyframes flutua{50%{transform:translateY(-9px)}}
+.scroll-hint span{animation:desce 1.9s 1.4s ease-in-out infinite}
+@keyframes desce{0%,100%{transform:translateY(0);opacity:1}55%{transform:translateY(12px);opacity:.15}}
+.tag i{animation:pisca 2.4s ease-in-out infinite}
+@keyframes pisca{50%{opacity:.25}}
+.chip.soon i,.chip.wip i{animation:pisca 1.8s ease-in-out infinite}
+
+/* ---------- clique: só nos botões, e só enquanto dura --------------- */
+/* .g-nav fica de fora do position:relative: ela já é absolute, e trocar
+   isso jogava as duas setas empilhadas no canto esquerdo */
+.btn,.link,.nav-cta,.soc{position:relative;overflow:hidden}
+.g-nav{overflow:hidden}
+.onda{position:absolute;z-index:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#ffffff5e,#ffffff00 70%);
+  transform:translate(-50%,-50%) scale(0);animation:onda .55s var(--ease) forwards}
+@keyframes onda{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.btn>*,.link>*,.nav-cta>*,.soc>*,.g-nav>*{position:relative;z-index:1}
+
+/* ---------- entrada do hero ------------------------------------------ */
+.hero-logo,.tag,.typing,.hero-actions,.scroll-hint{opacity:0;animation:sobe .8s var(--ease) forwards}
+.hero-logo{animation:sobe .8s var(--ease) forwards,flutua 7s 1.2s ease-in-out infinite}
+.tag{animation-delay:.1s}
+.typing{animation-delay:.62s}
+.hero-actions{animation-delay:.76s}
+.scroll-hint{animation-delay:.92s}
+@keyframes sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.loading .hero-logo,.loading .tag,.loading .typing,.loading .hero-actions,.loading .scroll-hint,
+.loading .glitch .ch{animation-play-state:paused}
+
+@media (prefers-reduced-motion:reduce){
+  .glow,.progress{display:none}
+  .reveal,.proj .proj-info,.proj .win,.socials .soc{opacity:1!important;transform:none!important}
+  .win-body{clip-path:none!important}
+  .sec-head h2 .lm>i,.proj h3 .l,.hero-logo,.tag,.typing,.hero-actions,.scroll-hint{opacity:1!important;transform:none!important;animation:none!important}
+  .mq-track{animation:none}
+}
+
+/* =====================================================================
+   v7 — IDENTIDADE: o corte de katana em todo lugar
+   ===================================================================== */
+
+/* marca d'água do ninja atrás do nome */
+.hero-in{position:relative}
+.hero-in::before{content:"";position:absolute;z-index:-1;left:50%;top:46%;
+  width:min(62vmin,540px);aspect-ratio:1;transform:translate(-46%,-50%) rotate(-9deg);
+  background:url("assets/logo.png") center/contain no-repeat;opacity:.038;pointer-events:none}
+
+/* régua da seção: linha que corta com a ponta acesa */
+.sec-head{border-bottom:0;position:relative}
+.sec-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,var(--rx) 0 18%,var(--line) 18%);
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .9s .3s var(--ease)}
+.sec-head.in::after{transform:scaleX(1)}
+.sec-head::before{content:"";position:absolute;left:0;bottom:-3px;width:7px;height:7px;
+  background:var(--rx);transform:rotate(45deg) scale(0);transition:transform .4s .9s var(--eb,cubic-bezier(.34,1.5,.64,1))}
+.sec-head.in::before{transform:rotate(45deg) scale(1)}
+
+/* botões: o preenchimento entra em diagonal, como um corte */
+.btn,.nav-cta,.link{isolation:isolate}
+.btn::before,.nav-cta::before,.link:not(.off)::before{content:"";position:absolute;inset:-2px -26%;z-index:0;
+  background:#d6ccff;transform:skewX(-16deg) translateX(-135%);
+  transition:transform .42s var(--ease)}
+.btn:hover::before,.nav-cta:hover::before,.link:not(.off):hover::before{transform:skewX(-16deg) translateX(0)}
+.btn:hover,.nav-cta:hover,.link:not(.off):hover{background:transparent;color:#08080b}
+.nav-cta::before,.link:not(.off)::before{background:var(--rx)}
+.btn.ghost::before{background:var(--rx)}
+.btn.ghost:hover{color:#08080b;border-color:var(--rx)}
+
+/* shuriken no lugar do losango da faixa */
+.mq-s{width:11px;height:11px;margin:0 clamp(18px,3vw,40px);background:var(--rx);transform:none;
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  animation:shuriken 11s linear infinite}
+@keyframes shuriken{to{transform:rotate(360deg)}}
+
+/* número do projeto ganha um corte ao passar o mouse */
+.proj-info{position:relative}
+/* .bignum é item de um flex column: inline-block vira block e o corte
+   esticava pela coluna inteira. Em flex quem encolhe é o align-self. */
+.bignum{position:relative;align-self:flex-start}
+.bignum::after{content:"";position:absolute;left:-8%;top:50%;width:116%;height:2px;margin-top:-1px;
+  background:linear-gradient(90deg,transparent,var(--rx),#fff,var(--rx),transparent);
+  transform:rotate(-14deg) scaleX(0);transform-origin:0 50%;
+  transition:transform .5s var(--ease)}
+.proj:hover .bignum::after{transform:rotate(-14deg) scaleX(1)}
+
+/* a dica de rolagem vira uma lâmina caindo */
+.scroll-hint{width:1px;height:56px;border:0;border-radius:0;padding:0;background:linear-gradient(var(--rx),transparent);
+  position:relative;overflow:visible}
+.scroll-hint span{position:absolute;top:0;left:-3px;width:7px;height:7px;border-radius:0;background:var(--rx);
+  transform:rotate(45deg);box-shadow:0 0 10px var(--rx);animation:cai 2.2s 1.4s ease-in-out infinite}
+@keyframes cai{0%{transform:translateY(0) rotate(45deg);opacity:0}
+  18%{opacity:1}75%{opacity:1}100%{transform:translateY(48px) rotate(45deg);opacity:0}}
+
+/* a barra de progresso é a lâmina enchendo */
+.progress{height:2px;box-shadow:0 0 10px #a78bfa8c}
+
+@media (prefers-reduced-motion:reduce){
+  .cut .a,.cut .b{opacity:1!important;animation:none!important;transform:none!important}
+  .cut .lam{display:none}
+  .sec-head::after{transform:scaleX(1)}
+  .sec-head::before{transform:rotate(45deg) scale(1)}
+  .mq-s,.scroll-hint span{animation:none}
+  .win-body::after,.win-body::before{display:none}
+}
+
+/* em tela de toque não existe hover: o corte do número entra sozinho */
+@media (hover:none){
+  .proj.in .bignum::after{transform:rotate(-14deg) scaleX(1);transition-delay:.55s}
+}
+
+/* =====================================================================
+   v8 — A IMAGEM FATIADA EM TRÊS
+   Três cópias da mesma imagem, cada uma recortada num terço (clip-path
+   fixo) e correndo numa velocidade diferente. A imagem se desmonta e se
+   remonta conforme você rola — o corte de katana aplicado à foto.
+   Só no desktop: no celular o card é pequeno demais pra isso ler.
+   ===================================================================== */
+@media (min-width:861px){
+  .fatiado>img:not(.mark):not(.fatia){visibility:hidden}
+  .fatia{position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;object-position:top left;z-index:1}
+  .fatia[data-f="0"]{clip-path:inset(0 66.7% 0 0)}
+  .fatia[data-f="1"]{clip-path:inset(0 33.4% 0 33.3%)}
+  .fatia[data-f="2"]{clip-path:inset(0 0 0 66.6%)}
+  @supports (animation-timeline:view()){
+    .fatia{animation:fatiaAnda linear both;
+      animation-timeline:view();animation-range:cover 0% cover 100%}
+    @keyframes fatiaAnda{
+      from{transform:translateY(var(--de)) scale(1.22)}
+      to{transform:translateY(var(--pa)) scale(1.22)}}
+    .fatia[data-f="0"]{--de:-11%;--pa:9%}
+    .fatia[data-f="1"]{--de:-3%;--pa:2%}
+    .fatia[data-f="2"]{--de:-13%;--pa:11%}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .fatia{display:none}
+  .fatiado>img:not(.mark):not(.fatia){visibility:visible}
 }

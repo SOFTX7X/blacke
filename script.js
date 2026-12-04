@@ -10,13 +10,55 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const body = document.body, root = document.documentElement;
 
-  /* ---------- o nome, letra por letra (única entrada animada) -------- */
+  /* ---------- brilho roxo do fundo: uma camada, só gira ------------- */
+  if (!reduce) {
+    const g = document.createElement('div');
+    g.className = 'glow';
+    g.setAttribute('aria-hidden', 'true');
+    body.prepend(g);
+  }
+
+  /* ---------- o nome, letra por letra -------------------------------- */
   const h1 = $('.glitch');
   if (h1) {
     const word = h1.dataset.text || h1.textContent.trim();
     h1.innerHTML = [...word]
       .map((c, i) => `<span class="ch" style="--i:${i}" aria-hidden="true">${c}</span>`)
       .join('');
+  }
+
+  /* ---------- corte de katana nos títulos ---------------------------
+     Duplica o texto em duas metades recortadas na diagonal. O recorte é
+     fixo; o que anima são as metades deslizando e o brilho da lâmina. */
+  const cortar = h => {
+    if (h.querySelector('.cut')) return;
+    const dentro = h.innerHTML;
+    h.innerHTML =
+      '<span class="cut">' +
+        '<span class="a">' + dentro + '</span>' +
+        '<span class="b" aria-hidden="true">' + dentro + '</span>' +
+        '<i class="lam" aria-hidden="true"></i>' +
+      '</span>';
+  };
+  $$('.sec-head h2, .proj h3').forEach(cortar);
+
+  /* ---------- fatia a imagem do projeto em três tiras ---------------
+     Três cópias da mesma foto (mesmo src, um download só), cada uma
+     recortada num terço. O recorte é fixo; quem anda é cada tira. */
+  if (!reduce && matchMedia('(min-width:861px)').matches) {
+    $$('.win-body:not(.contain):not(.gal)').forEach(b => {
+      const base = b.querySelector(':scope > img:not(.mark)');
+      if (!base) return;
+      b.classList.add('fatiado');
+      for (let f = 0; f < 3; f++) {
+        const c = base.cloneNode(false);
+        c.classList.add('fatia');
+        c.dataset.f = f;
+        c.alt = '';
+        c.setAttribute('aria-hidden', 'true');
+        b.insertBefore(c, base);
+      }
+    });
   }
 
   /* ---------- frase do hero: texto fixo, sem digitação --------------- */
@@ -27,8 +69,37 @@
     typed.textContent = phrases[0];
   }
 
-  /* ---------- porcentagem: já entra no valor final ------------------- */
-  $$('.prog em[data-count]').forEach(el => { el.textContent = el.dataset.count; });
+  /* ---------- entradas por rolagem: observa, marca e esquece --------
+     Nada roda a cada quadro: a transição é do CSS e acontece uma vez. */
+  const alvos = [...new Set([...$$('.reveal'), ...$$('.proj'), ...$$('.sec-head'), ...$$('.socials')])];
+  if (reduce || !('IntersectionObserver' in window)) {
+    alvos.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }), { threshold: .14, rootMargin: '0px 0px -8% 0px' });
+    alvos.forEach(el => io.observe(el));
+  }
+
+  /* ---------- porcentagem sobe até o valor, uma vez ------------------ */
+  $$('.prog em[data-count]').forEach(el => {
+    const fim = +el.dataset.count;
+    if (reduce || !('IntersectionObserver' in window)) { el.textContent = fim; return; }
+    el.textContent = '0';
+    const io = new IntersectionObserver(es => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now(), dur = 1400;
+      (function passo(t) {
+        const k = Math.min(1, (t - t0) / dur);
+        el.textContent = Math.round((1 - Math.pow(1 - k, 3)) * fim);
+        if (k < 1) requestAnimationFrame(passo);
+      })(t0);
+    }, { threshold: .6 });
+    io.observe(el.closest('.prog') || el);
+  });
 
   /* ---------- cabeçalho: compacta ao rolar, esconde ao descer -------- */
   let lastY = scrollY, ticking = false;
@@ -148,6 +219,21 @@
       });
     });
   })();
+
+  /* ---------- onda no clique: só dentro de botões e links ----------- */
+  if (!reduce) {
+    document.addEventListener('pointerdown', e => {
+      const alvo = e.target.closest && e.target.closest('.btn,.link:not(.off),.nav-cta,.soc,.g-nav');
+      if (!alvo) return;
+      const r = alvo.getBoundingClientRect();
+      const d = Math.max(r.width, r.height) * 2.2;
+      const o = document.createElement('span');
+      o.className = 'onda';
+      o.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px`;
+      alvo.appendChild(o);
+      setTimeout(() => o.remove(), 560);
+    }, { passive: true });
+  }
 
   /* ---------- tela fixa: sem zoom por gesto, sem arrastar imagem ----- */
   (function () {
