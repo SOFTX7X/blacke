@@ -148,6 +148,17 @@ const MINI = [
    </div>`,
 ];
 
+/* Desenhos dos cartões de serviço. Mesma regra do bento: CSS puro,
+   nenhuma imagem, nenhum JS. Cada um se monta em laço. */
+const SVCVIZ = [
+  /* site do zero  */ `<div class="sv sv--build"><i class="sv__b1"></i><i class="sv__b2"></i><i class="sv__b3"></i><i class="sv__b4"></i></div>`,
+  /* landing       */ `<div class="sv sv--land"><i class="sv__h"></i><i class="sv__p"></i><i class="sv__btn"></i><i class="sv__ray"></i></div>`,
+  /* player        */ `<div class="sv sv--play"><i class="sv__screen"></i><i class="sv__tri"></i><i class="sv__bar"></i></div>`,
+  /* painel        */ `<div class="sv sv--panel"><i class="sv__side"></i><i class="sv__r1"></i><i class="sv__r2"></i><i class="sv__r3"></i></div>`,
+  /* velocidade    */ `<div class="sv sv--speed"><svg viewBox="0 0 48 30" aria-hidden="true"><path class="sv__arcbg" d="M5 27a19 19 0 0 1 38 0" pathLength="100"/><path class="sv__arc" d="M5 27a19 19 0 0 1 38 0" pathLength="100"/></svg><i class="sv__nee"></i></div>`,
+  /* manutenção    */ `<div class="sv sv--keep"><i class="sv__n1"></i><i class="sv__n2"></i><i class="sv__n3"></i><i class="sv__wire"></i></div>`,
+];
+
 function accentTitle(t) {
   const m = String(t || '').match(/^([\s\S]*?)([?!]?)$/);
   return esc(m[1]) + (m[2] ? `<span class="q">${esc(m[2])}</span>` : '');
@@ -268,6 +279,79 @@ ${c.faq.map((f, i) => `      <div class="faq__item">
   </section>` : '';
 
 
+
+  /* 01 · serviços: grelha de seis, com a luz seguindo o cursor */
+  const servicos = Array.isArray(c.services) && c.services.length ? `
+  <section id="servicos" class="svc-sec">
+    <header class="sec-head reveal"><h2>O que eu faço</h2><span class="count">${pad2(Math.min(c.services.length, 6))} frentes</span></header>
+    <div class="svc__grid reveal" id="svcGrid">
+${c.services.slice(0, 6).map((s, i) => `      <article class="svc svc--${i + 1}${i === 5 ? ' svc--wide' : ''}" style="--k:${i}">
+        <span class="svc__spot" aria-hidden="true"></span>
+        <span class="svc__no">${pad2(i + 1)}</span>
+        <div class="svc__media" aria-hidden="true">${SVCVIZ[i] || ''}</div>
+        <div class="svc__body">
+          <h3>${esc(flat(s.t))}</h3>
+          <p>${esc(flat(s.x))}</p>
+        </div>
+        <span class="svc__arrow" aria-hidden="true">${ICO.seta}</span>
+      </article>`).join('\n')}
+    </div>
+    <div class="svc__cta reveal"><a class="btn magnetic" href="#contato">Quero um desses ${ICO.seta}</a></div>
+  </section>` : '';
+
+  /* 04 · modelos: três formas de começar, uma delas em destaque */
+  const modelos = Array.isArray(c.models) && c.models.length ? `
+  <section id="modelos" class="mf-sec">
+    <header class="sec-head sec-head--center reveal"><h2>Como a gente começa</h2><span class="count">${pad2(c.models.length)} caminhos</span></header>
+    <div class="mf__grid reveal">
+${c.models.slice(0, 4).map((m, i) => `      <div class="mf__cell${m.hot ? ' is-hot' : ''}" style="--k:${i}">
+        <span class="mf__no">${pad2(i + 1)}</span>
+        <div class="mf__icon" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h3>${esc(flat(m.t))}</h3>
+        <p>${esc(flat(m.x))}</p>${m.hot ? '\n        <span class="mf__flag">mais pedido</span>' : ''}
+      </div>`).join('\n')}
+    </div>
+  </section>` : '';
+
+  /* · notas: o mesmo carrossel que a referência usa para depoimento.
+     Aqui, enquanto não houver recado de cliente de verdade, roda frase
+     minha: quem tiver "by" aparece assinado, quem não tiver fica sem
+     assinatura em vez de virar elogio de um cliente que não existe. */
+  const notas = Array.isArray(c.quotes) && c.quotes.length ? `
+  <section id="notas" class="ts-sec">
+    <header class="sec-head reveal"><h2>${c.quotes.some(q => (q.by || '').trim()) ? 'O que dizem' : 'Notas'}</h2><span class="count"><b id="tsNum">01</b> / ${pad2(c.quotes.length)}</span></header>
+    <div class="ts reveal" id="ts">
+      <span class="ts__mark" aria-hidden="true">&rdquo;</span>
+      <div class="ts__list">
+${c.quotes.map((q, i) => `        <figure class="ts__card${i === 0 ? ' is-on' : ''}">
+          <blockquote class="ts__quote">${esc(flat(q.text))}</blockquote>${(q.by || '').trim() ? `
+          <figcaption class="ts__by"><span class="n">${esc(flat(q.by))}</span>${(q.role || '').trim() ? `<span class="r">${esc(flat(q.role))}</span>` : ''}</figcaption>` : ''}
+        </figure>`).join('\n')}
+      </div>
+      <div class="ts__dots" id="tsDots" role="tablist" aria-label="Notas">
+${c.quotes.map((q, i) => `        <button type="button" role="tab" aria-selected="${i === 0}" aria-label="Nota ${i + 1}"${i === 0 ? ' class="is-on"' : ''}></button>`).join('\n')}
+      </div>
+    </div>
+  </section>` : '';
+
+  /* · sobre: entra no bloco claro, junto dos projetos */
+  const ab = c.about || {};
+  const abBody = (Array.isArray(ab.body) ? ab.body : []).map(p =>
+    /* *palavra* vira destaque roxo, pra não precisar escrever HTML no painel */
+    `        <p>${esc(flat(p)).replace(/\*([^*]+)\*/g, '<span class="fw">$1</span>')}</p>`).join('\n');
+  const abFoto = safeAsset(ab.photo);
+  const sobre = abBody ? `
+      <section id="sobre" class="about reveal">
+        <div class="about__photo">
+${abFoto ? `          <img src="${abFoto}" alt="" loading="lazy">` : `          <div class="about__mono" aria-hidden="true"><img src="assets/logo.png" alt="" onerror="this.remove()"></div>`}
+          <span class="about__badge" aria-hidden="true"><i></i></span>
+        </div>
+        <div class="about__text">
+          <header class="sec-head"><h2>${esc(ab.title || 'Quem faz')}</h2><span class="count">${esc(brand)}</span></header>
+${abBody}
+        </div>
+      </section>` : '';
+
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -307,9 +391,11 @@ ${c.faq.map((f, i) => `      <div class="faq__item">
   <a class="logo" href="#inicio"><img src="assets/logo.png" alt="" onerror="this.remove()"><b>${esc(brand)}</b><span>_</span></a>
   <nav aria-label="Navegação">
     <a href="#inicio" data-spy="inicio">Início</a>
+    <a href="#servicos" data-spy="servicos">Serviços</a>
     <a href="#vitrine" data-spy="vitrine">Vitrine</a>
     <a href="#processo" data-spy="processo">Processo</a>
     <a href="#projetos" data-spy="projetos">Projetos</a>
+    <a href="#sobre" data-spy="sobre">Sobre</a>
     <a href="#contato" class="nav-cta magnetic" data-spy="contato">Contato</a>
   </nav>
 </header>
@@ -334,11 +420,15 @@ ${c.faq.map((f, i) => `      <div class="faq__item">
     <div class="mq-track" aria-hidden="true">${[0, 1].map(() => `<div class="mq-set">${mqWords.map(w => `<span class="mq-w">${esc(w)}</span><i class="mq-s"></i>`).join('')}</div>`).join('')}</div>
   </div>
 
-  <!-- 01 VITRINE -->${vitrine}
+  <!-- 01 O QUE EU FAÇO -->${servicos}
+
+  <!-- 02 VITRINE -->${vitrine}
 
   <!-- 02 COMO EU PENSO -->${pensar}
 
-  <!-- 03 PROCESSO (entrega para o bloco claro) -->${processo}
+  <!-- 04 COMO A GENTE COMEÇA -->${modelos}
+
+  <!-- 05 PROCESSO (entrega para o bloco claro) -->${processo}
 
   <!-- BLOCO CLARO: projetos + números -->
   <div class="sheet">
@@ -351,12 +441,15 @@ ${c.faq.map((f, i) => `      <div class="faq__item">
       <div class="list">
 ${projects.map(project).join('\n\n')}
       </div>
+${sobre}
 ${numeros}
       <div class="section-curtain section-curtain--to-dark" id="curtainDark" aria-hidden="true"></div>
     </section>
   </div>
 
-  <!-- 06 PERGUNTAS -->${faq}
+  <!-- 07 NOTAS -->${notas}
+
+  <!-- 08 PERGUNTAS -->${faq}
 
   <!-- 07 POSICIONAMENTO -->${stance}
 

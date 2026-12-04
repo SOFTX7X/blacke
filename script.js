@@ -169,7 +169,9 @@
     const links = $$('nav a[href^="#"]');
     if (!links.length || !('IntersectionObserver' in window)) return;
     const hero = $('.hero');
-    const pares = [['inicio', $('#inicio') || hero], ['projetos', $('#projetos')], ['contato', $('#contato')]];
+    const pares = links
+      .map(l => l.getAttribute('href').slice(1))
+      .map(n => [n, n === 'inicio' ? (document.getElementById('inicio') || hero) : document.getElementById(n)]);
     const spy = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       const nome = e.target.dataset.sec;
@@ -357,6 +359,15 @@
     }), { threshold: .04 }).observe(grid);
   })();
 
+  /* ---------- 01 serviços: mesma regra, as maquetes pausam fora da tela */
+  (function () {
+    const grid = $('#svcGrid');
+    if (!grid || !('IntersectionObserver' in window)) { if (grid) grid.classList.add('is-live'); return; }
+    new IntersectionObserver(es => es.forEach(e => {
+      grid.classList.toggle('is-live', e.isIntersecting);
+    }), { threshold: .04 }).observe(grid);
+  })();
+
   /* ---------- 03 PROCESSO: linha do tempo que anda sozinha ----------- */
   (function () {
     const steps = $$('#procTrack .proc__step');
@@ -397,6 +408,49 @@
       new IntersectionObserver(es => es.forEach(e => {
         visivel = e.isIntersecting; recomeca();
       }), { threshold: .05 }).observe($('#procTrack'));
+    } else { visivel = true; recomeca(); }
+  })();
+
+  /* ---------- 01 SERVIÇOS: luz seguindo o cursor --------------------- */
+  (function () {
+    const cards = $$('.svc');
+    if (!cards.length || reduce || matchMedia('(hover:none)').matches) return;
+    cards.forEach(c => {
+      c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  })();
+
+  /* ---------- 07 NOTAS: carrossel que troca sozinho ------------------- */
+  (function () {
+    const cards = $$('#ts .ts__card');
+    if (!cards.length) return;
+    const dots = $$('#tsDots button');
+    const num = $('#tsNum');
+    const DUR = 5200;
+    let cur = 0, timer = null, visivel = false;
+
+    function set(i) {
+      cur = (i + cards.length) % cards.length;
+      cards.forEach((c, j) => c.classList.toggle('is-on', j === cur));
+      dots.forEach((d, j) => { d.classList.toggle('is-on', j === cur); d.setAttribute('aria-selected', j === cur ? 'true' : 'false'); });
+      if (num) num.textContent = String(cur + 1).padStart(2, '0');
+      recomeca();
+    }
+    function recomeca() {
+      clearTimeout(timer);
+      if (reduce || !visivel || cards.length < 2) return;
+      timer = setTimeout(() => set(cur + 1), DUR);
+    }
+    dots.forEach((d, j) => d.addEventListener('click', () => set(j)));
+    set(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => {
+        visivel = e.isIntersecting; recomeca();
+      }), { threshold: .2 }).observe($('#ts'));
     } else { visivel = true; recomeca(); }
   })();
 

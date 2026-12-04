@@ -900,6 +900,7 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 @keyframes tkFloat{50%{transform:translateY(-16px)}}
 /* as maquetes só rodam quando estão na tela */
 .tk__grid:not(.is-live) .tk__viz *,.tk__grid:not(.is-live) .tk__viz *::after{animation-play-state:paused}
+.svc__grid:not(.is-live) .sv *,.svc__grid:not(.is-live) .sv *::after{animation-play-state:paused}
 
 /* ---------- 03 PROCESSO --------------------------------------------- */
 .proc__track{position:relative;margin-top:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(5,1fr)}
@@ -1046,8 +1047,150 @@ footer{flex-direction:column;gap:0;padding-bottom:0;overflow:hidden}
   -webkit-mask:linear-gradient(#000 20%,transparent 92%);mask:linear-gradient(#000 20%,transparent 92%)}
 .foot__mark img{width:min(100%,900px);height:auto;margin-inline:auto;display:block}
 
+/* ===================================================================
+   v11 — serviços, modelos, notas e sobre
+   =================================================================== */
+
+/* ---------- 01 SERVIÇOS: 6 cartões, luz seguindo o cursor ---------- */
+.svc__grid{margin-top:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.svc{position:relative;border-radius:22px;padding:22px 22px 24px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(180deg,#101018,#0a0a11);box-shadow:inset 0 0 0 1px #ffffff12;
+  transition:box-shadow .45s,transform .5s var(--ease)}
+.svc:hover{box-shadow:inset 0 0 0 1px var(--rx-line),0 26px 60px -34px #7c3aedbf;transform:translateY(-4px)}
+.svc--wide{grid-column:span 3;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:end;gap:0 22px}
+.svc--wide .svc__media{grid-row:1/3;grid-column:2;width:150px;height:auto;align-self:center}
+.svc__spot{position:absolute;inset:-40%;z-index:0;pointer-events:none;opacity:0;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#7c3aed3d,transparent 65%);
+  transition:opacity .35s}
+.svc:hover .svc__spot{opacity:1}
+.svc__no{position:relative;z-index:1;font-family:var(--display);font-weight:900;font-size:.74rem;
+  letter-spacing:.18em;color:var(--mute)}
+.svc__media{position:relative;z-index:1;height:84px;margin:12px 0 10px;display:grid;place-items:center}
+.svc__body{position:relative;z-index:1}
+.svc__body h3{font-family:var(--display);font-weight:800;font-size:1.04rem;margin-bottom:6px}
+.svc__body p{color:var(--mute);font-size:.88rem;line-height:1.5;max-width:30ch}
+.svc--wide .svc__body p{max-width:46ch}
+.svc__arrow{position:absolute;z-index:1;right:18px;top:18px;width:2rem;height:2rem;border-radius:50%;
+  display:grid;place-items:center;border:1px solid var(--line);color:var(--mute);
+  transition:border-color .3s,color .3s,transform .3s var(--ease)}
+.svc__arrow svg{width:14px;height:14px}
+.svc:hover .svc__arrow{border-color:var(--rx);color:var(--rx);transform:rotate(45deg)}
+.svc__cta{margin-top:22px;display:flex;justify-content:center}
+
+/* maquetes dos cartões: CSS puro, cada uma roda sozinha */
+.sv{position:relative;width:100%;height:100%}
+.sv i{position:absolute;display:block;border-radius:5px}
+.sv--build i{background:linear-gradient(90deg,#7c3aed,#a78bfa);opacity:.9}
+.sv--build .sv__b1{left:6%;top:58%;width:22%;height:30%;animation:svRise 2.6s var(--ease) infinite .1s}
+.sv--build .sv__b2{left:30%;top:30%;width:22%;height:58%;animation:svRise 2.6s var(--ease) infinite .35s}
+.sv--build .sv__b3{left:54%;top:12%;width:22%;height:76%;animation:svRise 2.6s var(--ease) infinite .6s}
+.sv--build .sv__b4{left:78%;top:42%;width:18%;height:46%;animation:svRise 2.6s var(--ease) infinite .85s}
+@keyframes svRise{0%,100%{transform:scaleY(.2);opacity:.25}45%,70%{transform:scaleY(1);opacity:.95}}
+.sv--land{display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:6px}
+.sv--land .sv__h{position:static;width:58%;height:9px;background:#ffffff2e;border-radius:3px}
+.sv--land .sv__p{position:static;width:74%;height:6px;background:#ffffff1c;border-radius:3px}
+.sv--land .sv__btn{position:static;margin-top:4px;width:40%;height:14px;border-radius:7px;
+  background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.sv--land .sv__ray{position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 80%,#ffffff2e 90%,transparent 100%);
+  animation:svSpin 3.4s linear infinite;mix-blend-mode:overlay;opacity:.5}
+@keyframes svSpin{to{transform:rotate(360deg)}}
+.sv--play{display:grid;place-items:center}
+.sv--play .sv__screen{position:static;width:70%;height:70%;border-radius:10px;background:#ffffff14;
+  box-shadow:inset 0 0 0 1px #ffffff20}
+.sv--play .sv__tri{position:absolute;width:0;height:0;border-style:solid;border-width:9px 0 9px 14px;
+  border-color:transparent transparent transparent #a78bfa;animation:svPulse 2.2s var(--ease) infinite}
+@keyframes svPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
+.sv--play .sv__bar{position:absolute;left:18%;bottom:14%;width:64%;height:4px;border-radius:2px;background:#ffffff1c}
+.sv--play .sv__bar::after{content:"";position:absolute;inset:0;width:38%;border-radius:2px;
+  background:var(--rx);animation:svBar 2.6s linear infinite}
+@keyframes svBar{0%{width:6%}70%{width:70%}100%{width:70%}}
+.sv--panel{display:flex;gap:8px;padding:4px}
+.sv--panel .sv__side{position:static;width:22%;height:100%;background:#ffffff16;border-radius:5px}
+.sv--panel .sv__r1,.sv--panel .sv__r2,.sv--panel .sv__r3{position:static;height:14px;border-radius:4px;
+  background:#ffffff1c}
+.sv--panel .sv__r2{width:72%}.sv--panel .sv__r3{width:48%}
+.sv--panel .sv__r1,.sv--panel .sv__r2,.sv--panel .sv__r3{animation:svBlink 2.8s ease-in-out infinite}
+.sv--panel .sv__r2{animation-delay:.3s}.sv--panel .sv__r3{animation-delay:.6s}
+@keyframes svBlink{0%,100%{opacity:.5}50%{opacity:1}}
+.sv--speed{display:grid;place-items:center}
+.sv--speed svg{width:74%;overflow:visible}
+.sv__arcbg{fill:none;stroke:#ffffff1c;stroke-width:3;stroke-linecap:round}
+.sv__arc{fill:none;stroke:var(--rx);stroke-width:3;stroke-linecap:round;stroke-dasharray:100;
+  stroke-dashoffset:100;animation:svArc 2.6s var(--ease) infinite}
+@keyframes svArc{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:18}}
+.sv--keep{display:grid;place-items:center;position:relative}
+.sv--keep .sv__n1,.sv--keep .sv__n2,.sv--keep .sv__n3{position:absolute;width:11px;height:11px;border-radius:50%;
+  background:var(--rx);box-shadow:0 0 10px #7c3aed99}
+.sv--keep .sv__n1{left:20%;top:30%;animation:svFloat 3.2s ease-in-out infinite}
+.sv--keep .sv__n2{left:50%;top:60%;animation:svFloat 3.2s ease-in-out infinite .5s}
+.sv--keep .sv__n3{left:78%;top:28%;animation:svFloat 3.2s ease-in-out infinite 1s}
+@keyframes svFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+
+/* ---------- 04 MODELOS: três caminhos, um em destaque --------------- */
+.mf-sec .sec-head{justify-content:center;text-align:center;flex-direction:column;gap:6px;border:0}
+.mf-sec .sec-head::after,.mf-sec .sec-head::before{display:none}
+.mf__grid{margin-top:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mf__cell{position:relative;border-radius:22px;padding:26px 22px;text-align:center;
+  background:linear-gradient(180deg,#101018,#0a0a11);box-shadow:inset 0 0 0 1px #ffffff12;
+  transition:transform .45s var(--ease),box-shadow .45s}
+.mf__cell:hover{transform:translateY(-4px)}
+.mf__cell.is-hot{background:linear-gradient(180deg,#1b1330,#120d1e);
+  box-shadow:inset 0 0 0 1px var(--rx-line),0 30px 70px -40px #7c3aedbf}
+.mf__no{display:block;font-family:var(--display);font-weight:900;font-size:.72rem;letter-spacing:.18em;
+  color:var(--mute);margin-bottom:14px}
+.mf__icon{height:58px;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:16px}
+.mf__icon i{width:9px;height:9px;border-radius:50%;background:#ffffff28}
+.mf__cell.is-hot .mf__icon i{background:var(--rx)}
+.mf__icon i:nth-child(1){animation:mfBounce 1.8s ease-in-out infinite}
+.mf__icon i:nth-child(2){animation:mfBounce 1.8s ease-in-out infinite .2s}
+.mf__icon i:nth-child(3){animation:mfBounce 1.8s ease-in-out infinite .4s}
+@keyframes mfBounce{0%,100%{translate:0 0;opacity:.55}50%{translate:0 -10px;opacity:1}}
+.mf__cell h3{font-family:var(--display);font-weight:800;font-size:1.02rem;margin-bottom:8px}
+.mf__cell p{color:var(--mute);font-size:.86rem;line-height:1.5}
+.mf__flag{position:absolute;top:-11px;left:50%;translate:-50% 0;font-size:.64rem;font-weight:800;
+  letter-spacing:.14em;text-transform:uppercase;color:#08080b;background:var(--rx);
+  padding:4px 12px;border-radius:999px;box-shadow:0 8px 18px -8px #7c3aedbf}
+
+/* ---------- 07 NOTAS: carrossel de frases, autoplay ------------------ */
+.ts-sec{position:relative}
+.ts{position:relative;max-width:760px;margin:clamp(20px,3vw,34px) auto 0;padding:0 clamp(0px,4vw,34px)}
+.ts__mark{position:absolute;top:-2.4rem;left:50%;translate:-50% 0;font-family:var(--display);
+  font-size:5rem;line-height:1;color:var(--rx-line);pointer-events:none}
+.ts__list{position:relative;min-height:9.5em}
+.ts__card{position:absolute;inset:0;text-align:center;opacity:0;translate:0 14px;
+  transition:opacity .6s var(--ease),translate .6s var(--ease);pointer-events:none}
+.ts__card.is-on{opacity:1;translate:0 0;pointer-events:auto}
+.ts__quote{font-family:var(--display);font-weight:600;font-size:clamp(1.05rem,2.6vw,1.5rem);line-height:1.5}
+.ts__by{margin-top:16px;display:flex;flex-direction:column;gap:2px}
+.ts__by .n{font-weight:800;letter-spacing:.04em}
+.ts__by .r{color:var(--mute);font-size:.8rem}
+.ts__dots{margin-top:28px;display:flex;justify-content:center;gap:8px}
+.ts__dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  background:#ffffff28;transition:background .3s,width .3s var(--ease)}
+.ts__dots button.is-on{background:var(--rx);width:24px;border-radius:5px}
+
+/* ---------- SOBRE: entra no bloco claro, com foto e selo ------------- */
+.about{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+  gap:clamp(26px,5vw,64px);align-items:center;padding-top:clamp(50px,7vw,90px)}
+.about__photo{position:relative;aspect-ratio:4/5;border-radius:26px;overflow:hidden;background:#e9e9ee}
+.about__photo img{width:100%;height:100%;object-fit:cover;display:block}
+.about__mono{width:100%;height:100%;display:grid;place-items:center;background:
+  radial-gradient(120% 120% at 20% 0%,#6d28d91a,transparent 60%),#ececf2}
+.about__mono img{width:46%;opacity:.5;filter:grayscale(1)}
+.about__badge{position:absolute;right:14px;bottom:14px;width:2.6rem;height:2.6rem;border-radius:50%;
+  background:var(--rx);display:grid;place-items:center;box-shadow:0 10px 26px -10px #6d28d9b3}
+.about__badge i{width:9px;height:9px;border-radius:50%;background:#fff;animation:mfBounce 1.6s ease-in-out infinite}
+.about__text .sec-head{border:0;margin-bottom:16px}
+.about__text .sec-head::after,.about__text .sec-head::before{display:none}
+.about__text p{color:var(--mute);font-size:.98rem;line-height:1.7;margin-bottom:14px}
+.about__text p .fw{color:var(--fg);font-weight:700}
 /* ---------- TELAS ---------------------------------------------------- */
-@media (max-width:1040px){.tk__grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1040px){
+  .tk__grid{grid-template-columns:repeat(2,1fr)}
+  .svc__grid{grid-template-columns:repeat(2,1fr)}
+  .svc--wide{grid-column:span 2}
+  .mf__grid{grid-template-columns:1fr}
+}
 @media (max-width:860px){
   .xs__stage{height:270px;perspective:720px}
   .xs__info{grid-template-columns:1fr;gap:14px}
@@ -1061,6 +1204,11 @@ footer{flex-direction:column;gap:0;padding-bottom:0;overflow:hidden}
   .proc__panel{grid-template-columns:1fr;gap:14px}
   .band__row{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
   .faq__a{padding-left:18px}
+  .svc__grid{grid-template-columns:1fr}
+  .svc--wide{grid-column:auto;grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:10px}
+  .svc--wide .svc__media{grid-row:auto;grid-column:auto;width:100%;height:72px}
+  .about{grid-template-columns:1fr;gap:28px}
+  .about__photo{max-width:260px;margin:0 auto}
 }
 @media (max-width:560px){.proc__label{display:none}.xs__count{display:none}}
 
@@ -1069,4 +1217,6 @@ footer{flex-direction:column;gap:0;padding-bottom:0;overflow:hidden}
   .mk__track::after,.mk__sw,.mk__sw::after,.mk__row .bars .b:first-child,.plan--hot{animation:none!important}
   .section-curtain{display:none}
   .stance .sw{opacity:1;animation:none}
+  .sv i,.sv svg,.sv__arc,.mf__icon i,.about__badge i{animation:none!important}
+  .svc__spot{display:none}
 }
