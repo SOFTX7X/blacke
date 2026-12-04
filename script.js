@@ -164,6 +164,25 @@
   }, { passive: true });
   onScroll();
 
+  /* ---------- menu do celular: abre, fecha, trava a rolagem ---------- */
+  (function () {
+    const btn = $('#menuBtn'), nav = $('#siteNav');
+    if (!btn || !nav) return;
+    const fechar = () => {
+      root.classList.remove('nav-open');
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    const alternar = () => {
+      const abrir = !root.classList.contains('nav-open');
+      root.classList.toggle('nav-open', abrir);
+      btn.setAttribute('aria-expanded', String(abrir));
+    };
+    btn.addEventListener('click', alternar);
+    $$('a', nav).forEach(a => a.addEventListener('click', fechar));
+    addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+    matchMedia('(min-width:761px)').addEventListener('change', e => { if (e.matches) fechar(); });
+  })();
+
   /* ---------- menu: acende a seção em que você está ------------------ */
   (function () {
     const links = $$('nav a[href^="#"]');
