@@ -62,6 +62,11 @@ body.ready.nav-hide header:not(.sec-head){transition-delay:0s}
 .logo>span{color:var(--rx);margin-left:-8px}
 
 nav{display:flex;gap:28px;align-items:center}
+.menu-btn{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--line);background:#ffffff08;
+  cursor:pointer;padding:0;flex:none}
+.menu-btn i{display:block;width:16px;height:2px;border-radius:1px;background:var(--fg);
+  transition:transform .3s var(--ease),opacity .3s var(--ease)}
 nav a{color:var(--mute);transition:color .25s}
 nav a:not(.nav-cta){position:relative;padding:8px 0;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase}
 nav a:not(.nav-cta)::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--rx);
@@ -275,9 +280,33 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
   .proj:nth-child(even) .proj-info{order:0}
 }
 @media (max-width:760px){
-  nav a:not(.nav-cta){display:none}
   .sec-head .count{display:none}
+
+  /* menu de verdade no celular: nada de só sumir com os links */
+  .menu-btn{display:flex}
+  .nav-open .menu-btn i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .nav-open .menu-btn i:nth-child(2){opacity:0}
+  .nav-open .menu-btn i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+  /* nav é filho do header (que já é position:fixed;z-index:40) -- um
+     z-index menor NELE não basta pra ficar atrás do header, porque
+     dentro do contexto de empilhamento do próprio header, o z-index
+     dele é comparado só com os irmãos (logo, botão), não com o header
+     em si. Por isso começa abaixo da faixa do header (top), em vez de
+     inset:0: assim nunca cobre o logo/botão, não importa o z-index. */
+  nav#siteNav{position:fixed;top:78px;left:0;right:0;bottom:0;z-index:39;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4vh;
+    background:#08080bf2;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);
+    transition:opacity .4s var(--ease),transform .4s var(--ease),visibility 0s .4s}
+  .nav-open nav#siteNav{opacity:1;visibility:visible;pointer-events:auto;transform:none;
+    transition:opacity .4s var(--ease),transform .4s var(--ease),visibility 0s}
+  nav#siteNav a:not(.nav-cta){font-family:var(--display);font-weight:700;
+    font-size:clamp(1.3rem,6vw,1.7rem);letter-spacing:.02em;text-transform:none;padding:4px 0}
+  nav#siteNav a::after{display:none}
+  nav#siteNav .nav-cta{margin-top:10px;padding:15px 32px;font-size:.84rem}
 }
+.nav-open{overflow:hidden}
 @media (max-width:520px){
   .socials{gap:12px}
   .soc{width:calc((100vw - 36px - 36px) / 4)}
@@ -521,8 +550,10 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
       42%,58%{transform:none;opacity:1}
       100%{transform:translateY(-46px);opacity:.38}}
     @keyframes numSobe{from{transform:translateY(-34px) rotate(-4deg)}to{transform:translateY(34px) rotate(4deg)}}
-    @keyframes tituloAnda{from{transform:translateX(-56px)}to{transform:translateX(56px)}}
-    @keyframes contaAnda{from{transform:translateX(40px)}to{transform:translateX(-40px)}}
+    /* o título andando de lado cortava a primeira letra em telas estreitas
+       (até 56px de deslocamento, mais que sobra de respiro numa tela de
+       360-390px) -- no celular o título só entra, não anda */
+    .sec-head h2,.sec-head .count{animation:none!important;transform:none!important}
     @keyframes socSobe{from{transform:translateY(64px) rotate(-8deg)}to{transform:translateY(-64px) rotate(8deg)}}
     @keyframes faixaRola{from{transform:translateX(190px)}to{transform:translateX(-190px)}}
   }
@@ -969,6 +1000,9 @@ html:not(.seen):has(.intro) body{overflow:hidden;height:100%}
 .sheet .win-body{background:#ececf2}
 .sheet .win-body::after{background:#f2f2f5}
 .sheet .bignum{-webkit-text-stroke-color:#6d28d947}
+/* "100%" fica branco no tema escuro -- aqui dentro do bloco claro isso
+   é texto branco em fundo quase branco, ilegível */
+.sheet .prog.done .prog-top b{color:var(--rx)}
 .sheet .prog-bar{background:#fff;border-color:#6d28d93d}
 .sheet .prog-bar::after{background:repeating-linear-gradient(90deg,transparent 0 11px,#f2f2f5 11px 12px)}
 .sheet .chip{background:#fff}
