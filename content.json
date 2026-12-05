@@ -43,7 +43,8 @@
       },
       "image": "assets/soft-downloader.png",
       "soonLabel": "",
-      "id": "p0"
+      "id": "p0",
+      "fit": "contain"
     },
     {
       "category": "WEBIPTV",
@@ -63,7 +64,8 @@
       },
       "image": "assets/assista-player.png",
       "soonLabel": "",
-      "id": "p2"
+      "id": "p2",
+      "fit": "contain"
     },
     {
       "category": "APLICATIVO",
@@ -84,7 +86,7 @@
       "image": "assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp",
       "soonLabel": "APK EM PREPARAÇÃO",
       "id": "p1",
-      "fit": "cover",
+      "fit": "contain",
       "gallery": [
         "assets/uploads/7542d341-cb1d-400f-8218-19b346dd9f24-710ac7.webp",
         "assets/uploads/90f8e849-3640-4424-8a97-9add751e4f5d-d2caec.webp",
@@ -200,18 +202,13 @@
   ],
   "models": [
     {
-      "t": "Projeto fechado",
-      "x": "Escopo combinado, prazo e valor definidos antes de começar. Você sabe o que vem e quando.",
-      "hot": false
-    },
-    {
-      "t": "Do zero com você",
-      "x": "A gente desenha junto: eu mostro a tela, você fala o que muda, repete até ficar seu.",
+      "t": "Parceria por anúncio",
+      "x": "Espaço fixo na tela inicial de um site ou app meu que já tem gente usando — banner na capa, não pop-up. Em app, entra também no login e no carregamento. Eu cuido do contato de quem quiser comprar ou acessar o que você oferece.",
       "hot": true
     },
     {
-      "t": "Entro no que existe",
-      "x": "Site já feito que precisa de conserto, velocidade ou cara nova. Eu pego no meio.",
+      "t": "Site ou app por encomenda",
+      "x": "Quer o seu do zero? Site simples sai por R$100, aplicativo por R$100 a R$120. Site maior, com mais telas e sistema por trás, o valor sobe — combinamos antes de começar.",
       "hot": false
     }
   ],
