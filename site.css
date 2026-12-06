@@ -254,3 +254,13 @@ body::after { /* film grain over everything */
 /* nothing may widen the page: the giant project words stay inside their section */
 html { overflow-x: clip; }
 .work, .proj { overflow: clip; }
+
+/* cursor on red: white dot and ring */
+.cur.on-red .cur__dot { background: #fff; }
+.cur.on-red .cur__ring { border-color: #fff; }
+.cur.on-red.is-hover .cur__ring { border-color: #fff; background: rgba(255,255,255,.18); }
+.cur.on-red.is-label .cur__ring { background: #fff; border-color: #fff; }
+.cur.on-red.is-label .cur__txt { color: #08080a; }
+/* header logo stays visible over the red menu */
+.menu-open .top__logo img { filter: brightness(0) invert(1); }
+.menu-open .top__menu { box-shadow: inset 0 0 0 1px #fff; }

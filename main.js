@@ -232,6 +232,11 @@ addEventListener('resize', () => {
       if (lab && !e.target.closest('.proj__info')) { cur.classList.add('is-label'); cur.classList.remove('is-hover'); txt.textContent = lab.dataset.cursor; }
       else { cur.classList.remove('is-label'); cur.classList.toggle('is-hover', !!hov); }
     });
+    /* on red surfaces the cursor turns white so it never disappears */
+    const RED = '.menu, .btn--red, .sc--3, .fab, .svc__list a, .top__wa, .ct, .top__menu';
+    const tone = t => cur.classList.toggle('on-red', root.classList.contains('menu-open') || !!(t && t.closest && t.closest(RED)));
+    addEventListener('pointermove', e => tone(e.target), { passive: true });
+    new MutationObserver(() => tone(document.querySelector(':hover:not(:has(:hover))'))).observe(root, { attributes: true, attributeFilter: ['class'] });
     addEventListener('pointerdown', () => gsap.to(ring, { scale: .7, duration: .15 }));
     addEventListener('pointerup', () => gsap.to(ring, { scale: 1, duration: .4, ease: 'back.out(3)' }));
 
