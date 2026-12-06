@@ -2,430 +2,195 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b0b10">
-<meta name="description" content="BLACKE — criações digitais de @pbhubxx. Projetos e contato.">
-<title>BLACKE — @pbhubxx</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLACKE · sites, players e apps feitos do zero</title>
+<meta name="description" content="Portfólio do pbhubxx: Soft Downloader, Assista Player e Blacke IPTV. Sites a partir de R$100, aplicativos e parcerias por anúncio.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BLACKE · sites, players e apps feitos do zero">
+<meta property="og:description" content="Portfólio do pbhubxx: Soft Downloader, Assista Player e Blacke IPTV. Sites a partir de R$100, aplicativos e parcerias por anúncio.">
+<meta property="og:image" content="video/hero-poster.jpg">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="assets/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="style.css">
-<script>window.__SITE={"phrases":["Meu site de criações.","Design + tecnologia.","Projetos que saem do papel."],"marquee":["CRIAÇÕES DIGITAIS","@PBHUBXX","BLACKE","DESIGN","TECNOLOGIA"]};</script>
-<script src="script.js" defer></script>
-<noscript><style>.curtain,.intro{display:none}.loading *,.loading{animation-play-state:running!important}</style></noscript>
-<script>try{if(sessionStorage.getItem("introSeen"))document.documentElement.classList.add("seen")}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="loading">
-<div class="intro" aria-hidden="true">
-  <div class="half a"></div><div class="half b"></div>
-  <svg class="slash" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 60 L100 40" pathLength="1"/></svg>
-  <div class="intro-core">
-    <img src="assets/logo.png" alt="">
-    <div class="intro-word"><span style="--i:0">B</span><span style="--i:1">L</span><span style="--i:2">A</span><span style="--i:3">C</span><span style="--i:4">K</span><span style="--i:5">E</span></div>
-    <i class="intro-line"></i>
-    <small>@PBHUBXX · PORTFÓLIO</small>
-  </div>
-</div>
-<div class="curtain" data-s="out" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></div>
-<canvas id="bg" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<div class="spot" aria-hidden="true"></div>
-<div class="progress" aria-hidden="true"></div>
+<body>
+<!-- Gerado pelo build.js a partir do content.json. Não edite este arquivo à mão: use o painel. -->
 
-<header>
-  <a class="logo" href="#inicio"><img src="assets/logo.png" alt="" onerror="this.remove()"><b>BLACKE</b><span>_</span></a>
-  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Abrir menu"><i></i><i></i><i></i></button>
-  <nav aria-label="Navegação" id="siteNav">
-    <a href="#inicio" data-spy="inicio">Início</a>
-    <a href="#servicos" data-spy="servicos">Serviços</a>
-    <a href="#vitrine" data-spy="vitrine">Vitrine</a>
-    <a href="#processo" data-spy="processo">Processo</a>
-    <a href="#projetos" data-spy="projetos">Projetos</a>
-    <a href="#sobre" data-spy="sobre">Sobre</a>
-    <a href="#contato" class="nav-cta magnetic" data-spy="contato">Contato</a>
-  </nav>
+<div class="loader" aria-hidden="true">
+  <img class="loader__logo" src="assets/logo.png" alt="">
+  <p class="loader__count"><span>000</span></p>
+  <p class="loader__word">BLACKE</p>
+  <div class="loader__bar"></div>
+</div>
+<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="cur" aria-hidden="true"><div class="cur__dot"></div><div class="cur__ring"><span class="cur__txt"></span></div></div>
+
+<header class="top">
+  <a class="top__logo" href="#inicio" data-hover><img src="assets/logo.png" alt="" width="40" height="30"><span>BLACKE</span></a>
+  <div class="top__right">
+    <a class="top__wa" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer" data-hover>WhatsApp</a>
+    <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu" data-hover><span class="top__menu-t">Menu</span><span class="top__burger"><i></i><i></i></span></button>
+  </div>
 </header>
 
-<main id="inicio">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-in">
-    <img class="hero-logo" src="assets/logo.png" alt="Logo BLACKE" width="564" height="427">
-    <p class="tag"><i></i> PORTFÓLIO · BR / 2026</p>
-    <h1 class="glitch" data-text="BLACKE" aria-label="BLACKE"></h1>
-    <p class="typing"><span id="typed"></span><b class="caret"></b></p>
-    <div class="hero-actions">
-      <a class="btn magnetic" href="#projetos">Ver projetos</a>
-      <a class="btn ghost magnetic" href="#contato">Falar comigo</a>
-    </div>
-    <a class="scroll-hint" href="#projetos" aria-label="Rolar para projetos"><span></span></a>
-    </div>
-  </section>
-
-  <div class="mq" role="img" aria-label="CRIAÇÕES DIGITAIS · @PBHUBXX · BLACKE · DESIGN · TECNOLOGIA">
-    <div class="mq-track" aria-hidden="true"><div class="mq-set"><span class="mq-w">CRIAÇÕES DIGITAIS</span><i class="mq-s"></i><span class="mq-w">@PBHUBXX</span><i class="mq-s"></i><span class="mq-w">BLACKE</span><i class="mq-s"></i><span class="mq-w">DESIGN</span><i class="mq-s"></i><span class="mq-w">TECNOLOGIA</span><i class="mq-s"></i></div><div class="mq-set"><span class="mq-w">CRIAÇÕES DIGITAIS</span><i class="mq-s"></i><span class="mq-w">@PBHUBXX</span><i class="mq-s"></i><span class="mq-w">BLACKE</span><i class="mq-s"></i><span class="mq-w">DESIGN</span><i class="mq-s"></i><span class="mq-w">TECNOLOGIA</span><i class="mq-s"></i></div></div>
+<nav class="menu" id="menu" aria-label="Menu" hidden>
+  <ul class="menu__list">
+    <li><a href="#projetos"><small>01</small><span>Projetos</span></a></li>
+    <li><a href="#servicos"><small>02</small><span>Serviços</span></a></li>
+    <li><a href="#precos"><small>03</small><span>Preços e parcerias</span></a></li>
+    <li><a href="#contato"><small>04</small><span>Contato</span></a></li>
+  </ul>
+  <div class="menu__foot">
+    <a href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a href="https://t.me/pbhubxx" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <a href="https://instagram.com/pbhubxx" target="_blank" rel="noopener noreferrer">Instagram</a>
+    <a href="https://github.com/SOFTX7X" target="_blank" rel="noopener noreferrer">GitHub</a>
   </div>
+</nav>
 
-  <!-- 01 O QUE EU FAÇO -->
-  <section id="servicos" class="svc-sec">
-    <header class="sec-head reveal"><h2>O que eu faço</h2><span class="count">06 frentes</span></header>
-    <div class="svc__grid reveal" id="svcGrid">
-      <article class="svc svc--1" style="--k:0">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">01</span>
-        <div class="svc__media" aria-hidden="true"><div class="sv sv--build"><i class="sv__b1"></i><i class="sv__b2"></i><i class="sv__b3"></i><i class="sv__b4"></i></div></div>
-        <div class="svc__body">
-          <h3>Site do zero</h3>
-          <p>Da página em branco ao domínio no ar: estrutura, design, código e deploy. Sem construtor por trás, sem tema comprado.</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </article>
-      <article class="svc svc--2" style="--k:1">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">02</span>
-        <div class="svc__media" aria-hidden="true"><div class="sv sv--land"><i class="sv__h"></i><i class="sv__p"></i><i class="sv__btn"></i><i class="sv__ray"></i></div></div>
-        <div class="svc__body">
-          <h3>Landing que converte</h3>
-          <p>Uma página com um objetivo só. Quem abre entende em três segundos o que é e onde clicar.</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </article>
-      <article class="svc svc--3" style="--k:2">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">03</span>
-        <div class="svc__media" aria-hidden="true"><div class="sv sv--play"><i class="sv__screen"></i><i class="sv__tri"></i><i class="sv__bar"></i></div></div>
-        <div class="svc__body">
-          <h3>Player e streaming</h3>
-          <p>Reprodução na web e em APK: lista, capa, retomada e o player aguentando conexão ruim.</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </article>
-      <article class="svc svc--4" style="--k:3">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">04</span>
-        <div class="svc__media" aria-hidden="true"><div class="sv sv--panel"><i class="sv__side"></i><i class="sv__r1"></i><i class="sv__r2"></i><i class="sv__r3"></i></div></div>
-        <div class="svc__body">
-          <h3>Painel de controle</h3>
-          <p>A tela que você usa pra mexer no conteúdo sem me chamar. Eu entrego o site e a chave dele.</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </article>
-      <article class="svc svc--5" style="--k:4">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">05</span>
-        <div class="svc__media" aria-hidden="true"><div class="sv sv--speed"><svg viewBox="0 0 48 30" aria-hidden="true"><path class="sv__arcbg" d="M5 27a19 19 0 0 1 38 0" pathLength="100"/><path class="sv__arc" d="M5 27a19 19 0 0 1 38 0" pathLength="100"/></svg><i class="sv__nee"></i></div></div>
-        <div class="svc__body">
-          <h3>Velocidade</h3>
-          <p>Abrir rápido no celular do interior, no 4G fraco. Aqui isso é requisito, não enfeite.</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </article>
-      <article class="svc svc--6 svc--wide" style="--k:5">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">06</span>
-        <div class="svc__media" aria-hidden="true"><div class="sv sv--keep"><i class="sv__n1"></i><i class="sv__n2"></i><i class="sv__n3"></i><i class="sv__wire"></i></div></div>
-        <div class="svc__body">
-          <h3>Manutenção</h3>
-          <p>Depois do no ar: ajuste, correção e o que você pedir pra mudar. O projeto não morre na entrega.</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
-      </article>
+<main>
+  <section class="hero" id="inicio" aria-labelledby="hero-h">
+    <div class="hero__media">
+      <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="video/hero-poster.jpg">
+        <source src="video/hero-mobile.mp4" type="video/mp4" media="(max-width: 760px)">
+        <source src="video/hero.mp4" type="video/mp4">
+      </video>
+      <div class="hero__shade"></div>
     </div>
-    <div class="svc__cta reveal"><a class="btn magnetic" href="#contato">Quero um desses <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
-  </section>
-
-  <!-- 02 VITRINE -->
-  <section id="vitrine" class="xs">
-    <header class="sec-head reveal"><h2>Vitrine</h2><span class="count">arraste para girar</span></header>
-    <div class="xs__stage" id="xsStage">
-      <div class="xs__glow" aria-hidden="true"></div>
-      <div class="xs__ring" id="xsRing">
-        <article class="xs__card" data-i="0"><img class="xs__bk" src="assets/soft-downloader.png" alt="" aria-hidden="true" loading="lazy" draggable="false"><img class="xs__img" src="assets/soft-downloader.png" alt="" loading="lazy" draggable="false"><span class="xs__label">SOFT DOWNLOADER</span></article>
-        <article class="xs__card" data-i="1"><img class="xs__bk" src="assets/assista-player.png" alt="" aria-hidden="true" loading="lazy" draggable="false"><img class="xs__img" src="assets/assista-player.png" alt="" loading="lazy" draggable="false"><span class="xs__label">ASSISTA PLAYER</span></article>
-        <article class="xs__card" data-i="2"><img class="xs__bk" src="assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp" alt="" aria-hidden="true" loading="lazy" draggable="false"><img class="xs__img" src="assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp" alt="" loading="lazy" draggable="false"><span class="xs__label">BLACKE  IPTV</span></article>
+    <div class="hero__ui">
+      <div class="hero__top">
+        <p class="hero__kicker"><span class="dot"></span>@pbhubxx · portfólio 2026</p>
+        <h1 id="hero-h" class="hero__title fit" data-max="84" data-min="40"><span class="ln"><span>Sites, players e apps</span></span> <span class="ln"><em>feitos do zero.</em></span></h1>
+        <div class="hero__cta">
+          <a class="btn btn--red" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer" data-magnet data-hover><span>Chamar no WhatsApp</span><b aria-hidden="true">→</b></a>
+          <a class="btn btn--line" href="#projetos" data-hover><span>Ver projetos</span><b aria-hidden="true">↓</b></a>
+        </div>
       </div>
-    </div>
-    <div class="xs__info">
-      <span class="xs__count"><b id="xsNum">01</b> / 03</span>
-      <div class="xs__text" id="xsText">
-        <div class="is-on"><div class="xs__name">SOFT DOWNLOADER</div><div class="xs__role">SOFTWARE</div><div class="xs__desc">Seu espaço para downloads.</div></div>
-        <div><div class="xs__name">ASSISTA PLAYER</div><div class="xs__role">WEBIPTV</div><div class="xs__desc">Player de reprodução para a web.</div></div>
-        <div><div class="xs__name">BLACKE  IPTV</div><div class="xs__role">APLICATIVO</div><div class="xs__desc">Em modo de otimização.</div></div>
-      </div>
-      <div class="xs__nav">
-        <button class="icon-btn" id="xsPrev" type="button" aria-label="Projeto anterior"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="icon-btn" id="xsNext" type="button" aria-label="Próximo projeto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18l6-6-6-6"/></svg></button>
+      <p class="hero__brand" aria-hidden="true">BLACKE</p>
+      <div class="hero__meta">
+        <span>Site a partir de R$100</span>
+        <span class="hero__scroll">Role <i></i></span>
+        <span>Brasil · 2026</span>
       </div>
     </div>
   </section>
 
-  <!-- 02 COMO EU PENSO -->
-  <section id="pensar" class="think">
-    <header class="sec-head reveal"><h2>Como eu penso</h2><span class="count">06 princípios</span></header>
-    <div class="tk__grid reveal" id="tkGrid">
-      <article class="tk tk--wide">
-        <div class="tk__viz" aria-hidden="true"><div class="mk mk--page">
-     <div class="mk__s mk__nav"><i class="dot"></i><span class="b" style="width:34px"></span><span class="pill"></span></div>
-     <div class="mk__s mk__hero"><span class="b b--lg" style="width:62%"></span><span class="b" style="width:44%"></span><span class="pill pill--blue"></span></div>
-     <div class="mk__s mk__cols"><span></span><span></span><span></span></div>
-   </div></div>
-        <div class="tk__body"><span class="tk__no">01</span><h3 class="tk__t">Estrutura antes do enfeite</h3></div>
+  <section class="say" aria-label="Quem faz">
+    <p class="say__text">Eu sou o pbhubxx. Criei sozinho o Soft Downloader, o Assista Player e o Blacke IPTV. <span class="red">Agora eu faço o seu.</span></p>
+  </section>
+
+  <section class="work" id="projetos" aria-labelledby="work-h">
+    <div class="work__pin">
+      <div class="work__head">
+        <h2 id="work-h">Projetos</h2>
+        <p class="work__count"><span class="work__now">01</span> / 03</p>
+      </div>
+      <div class="work__track">
+        <article class="proj" data-cursor="Abrir">
+          <p class="proj__big" aria-hidden="true">SOFT</p>
+          <a class="proj__shot" href="https://softdownloader.site/#midias" target="_blank" rel="noopener noreferrer" aria-label="Abrir o SOFT DOWNLOADER"><img src="assets/soft-downloader.png" alt="Tela do SOFT DOWNLOADER"></a>
+          <div class="proj__info">
+            <p class="tag"><span class="dot dot--on"></span>No ar</p>
+            <h3>SOFT DOWNLOADER</h3>
+            <p>Cole o link de um vídeo do Instagram, TikTok ou YouTube e baixe no seu aparelho.</p>
+            <a class="arrow-link" href="https://softdownloader.site/#midias" target="_blank" rel="noopener noreferrer" data-hover>Abrir o site <b>↗</b></a>
+          </div>
+        </article>
+        <article class="proj" data-cursor="Abrir">
+          <p class="proj__big" aria-hidden="true">ASSISTA</p>
+          <a class="proj__shot" href="https://assista-player.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir o ASSISTA PLAYER"><img src="assets/assista-player.png" alt="Tela do ASSISTA PLAYER"></a>
+          <div class="proj__info">
+            <p class="tag"><span class="dot dot--on"></span>No ar · em teste</p>
+            <h3>ASSISTA PLAYER</h3>
+            <p>Filmes, séries e TV ao vivo direto no navegador, sem instalar nada.</p>
+            <a class="arrow-link" href="https://assista-player.vercel.app/" target="_blank" rel="noopener noreferrer" data-hover>Abrir o site <b>↗</b></a>
+          </div>
+        </article>
+        <article class="proj" data-cursor="Em breve">
+          <p class="proj__big" aria-hidden="true">IPTV</p>
+          <div class="proj__shot"><img src="assets/uploads/c1ad1187-70d1-4300-b6c6-71452b69c775-7d71a1.webp" alt="Tela do BLACKE IPTV"></div>
+          <div class="proj__info">
+            <p class="tag"><span class="dot dot--soon"></span>Em breve</p>
+            <h3>BLACKE IPTV</h3>
+            <p>Aplicativo para Android com TV ao vivo, filmes e séries da sua lista em um só lugar.</p>
+            <span class="arrow-link arrow-link--off">APK em breve</span>
+          </div>
+        </article>
+      </div>
+      <div class="work__bar"><i></i></div>
+    </div>
+  </section>
+
+  <section class="svc" id="servicos" aria-labelledby="svc-h">
+    <h2 id="svc-h" class="svc__title fit" data-max="150" data-min="56"><span>O que eu</span> <span>faço pra você</span></h2>
+    <ul class="svc__list">
+      <li data-hover><a href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20saber%20sobre%3A%20Site%20do%20zero." target="_blank" rel="noopener noreferrer"><span class="svc__n">01</span><span class="svc__name">Site do zero</span><span class="svc__desc">Design, código e domínio no ar</span><b>→</b></a></li>
+      <li data-hover><a href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20saber%20sobre%3A%20P%C3%A1gina%20de%20venda." target="_blank" rel="noopener noreferrer"><span class="svc__n">02</span><span class="svc__name">Página de venda</span><span class="svc__desc">Um objetivo: fazer o cliente chamar você</span><b>→</b></a></li>
+      <li data-hover><a href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20saber%20sobre%3A%20Player%20e%20app." target="_blank" rel="noopener noreferrer"><span class="svc__n">03</span><span class="svc__name">Player e app</span><span class="svc__desc">Na web ou no Android, como os meus</span><b>→</b></a></li>
+      <li data-hover><a href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20saber%20sobre%3A%20Painel%20de%20controle." target="_blank" rel="noopener noreferrer"><span class="svc__n">04</span><span class="svc__name">Painel de controle</span><span class="svc__desc">Você troca textos e fotos sozinho</span><b>→</b></a></li>
+      <li data-hover><a href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20saber%20sobre%3A%20Manuten%C3%A7%C3%A3o." target="_blank" rel="noopener noreferrer"><span class="svc__n">05</span><span class="svc__name">Manutenção</span><span class="svc__desc">Depois de publicado, eu sigo ajustando</span><b>→</b></a></li>
+    </ul>
+  </section>
+
+  <section class="price" id="precos" aria-labelledby="price-h">
+    <h2 id="price-h" class="price__title fit" data-max="150" data-min="56"><span>Preços e</span> <span>parcerias</span></h2>
+    <div class="stack">
+      <article class="sc sc--1">
+        <p class="sc__k">Site</p>
+        <p class="sc__v"><small>R$</small><span data-num="100">100</span></p>
+        <div class="sc__b"><h3>Site simples</h3><p>Uma página bonita, rápida no celular e no ar com o seu link.</p>
+        <a class="btn btn--red" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20um%20site%20simples." target="_blank" rel="noopener noreferrer" data-hover><span>Quero um site</span><b>→</b></a></div>
       </article>
-      <article class="tk">
-        <div class="tk__viz" aria-hidden="true"><div class="mk mk--cta">
-     <span class="b" style="width:70%"></span><span class="b" style="width:52%"></span>
-     <span class="pill pill--blue"></span>
-   </div>
-   <svg class="tk__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10.4 19z" fill="#fff" stroke="#0a0a12" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
-        <div class="tk__body"><span class="tk__no">02</span><h3 class="tk__t">Um clique, sem caça ao tesouro</h3></div>
+      <article class="sc sc--2">
+        <p class="sc__k">Aplicativo</p>
+        <p class="sc__v"><small>R$</small><span data-num="100">100</span><em>–120</em></p>
+        <div class="sc__b"><h3>App sob encomenda</h3><p>Aplicativo Android do seu jeito. Projeto maior, a gente combina antes.</p>
+        <a class="btn btn--red" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20um%20aplicativo." target="_blank" rel="noopener noreferrer" data-hover><span>Quero um app</span><b>→</b></a></div>
       </article>
-      <article class="tk">
-        <div class="tk__viz" aria-hidden="true"><div class="mk mk--type">
-     <span class="b t1"></span><span class="b t2"></span>
-     <span class="b t3"></span><span class="b t4"></span><span class="b t5"></span>
-   </div></div>
-        <div class="tk__body"><span class="tk__no">03</span><h3 class="tk__t">Hierarquia: o olho sabe pra onde ir</h3></div>
-      </article>
-      <article class="tk">
-        <div class="tk__viz" aria-hidden="true"><div class="mk mk--scroll">
-     <div class="mk__feed">
-       <span class="b" style="width:80%"></span><span class="b" style="width:64%"></span>
-       <div class="mk__arg"><i></i><span class="b"></span></div>
-       <span class="b" style="width:72%"></span><span class="b" style="width:56%"></span>
-       <span class="b" style="width:68%"></span>
-     </div>
-     <span class="mk__track"></span>
-   </div></div>
-        <div class="tk__body"><span class="tk__no">04</span><h3 class="tk__t">O que importa aparece na hora certa</h3></div>
-      </article>
-      <article class="tk">
-        <div class="tk__viz" aria-hidden="true"><div class="mk mk--toggle">
-     <div class="mk__row"><span class="mk__sw"></span><span class="bars"><span class="b" style="width:70%"></span><span class="b" style="width:46%"></span></span></div>
-     <div class="mk__row mk__row--b"><span class="mk__sw"></span><span class="bars"><span class="b" style="width:60%"></span><span class="b" style="width:38%"></span></span></div>
-   </div></div>
-        <div class="tk__body"><span class="tk__no">05</span><h3 class="tk__t">Tudo responde ao toque</h3></div>
-      </article>
-      <article class="tk tk--wide">
-        <div class="tk__viz" aria-hidden="true"><div class="mk mk--plans">
-     <div class="plan"><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill"></span></div>
-     <div class="plan plan--hot"><span class="tagpill"></span><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill pill--blue"></span></div>
-     <div class="plan"><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill"></span></div>
-   </div></div>
-        <div class="tk__body"><span class="tk__no">06</span><h3 class="tk__t">A escolha óbvia fica óbvia</h3></div>
+      <article class="sc sc--3">
+        <p class="sc__k">Parceria</p>
+        <p class="sc__v sc__v--txt">Anúncio</p>
+        <div class="sc__b"><h3>Sua marca nos meus projetos</h3><p>Banner na tela inicial dos meus sites e apps, sem pop-up. Valor a combinar.</p>
+        <a class="btn btn--dark" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Quero%20falar%20sobre%20parceria%20por%20an%C3%BAncio." target="_blank" rel="noopener noreferrer" data-hover><span>Propor parceria</span><b>→</b></a></div>
       </article>
     </div>
   </section>
 
-  <!-- 04 COMO A GENTE COMEÇA -->
-  <section id="modelos" class="mf-sec">
-    <header class="sec-head sec-head--center reveal"><h2>Como a gente começa</h2><span class="count">02 caminhos</span></header>
-    <div class="mf__grid reveal">
-      <div class="mf__cell is-hot" style="--k:0">
-        <span class="mf__no">01</span>
-        <div class="mf__icon" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h3>Parceria por anúncio</h3>
-        <p>Espaço fixo na tela inicial de um site ou app meu que já tem gente usando — banner na capa, não pop-up. Em app, entra também no login e no carregamento. Eu cuido do contato de quem quiser comprar ou acessar o que você oferece.</p>
-        <span class="mf__flag">mais pedido</span>
-      </div>
-      <div class="mf__cell" style="--k:1">
-        <span class="mf__no">02</span>
-        <div class="mf__icon" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h3>Site ou app por encomenda</h3>
-        <p>Quer o seu do zero? Site simples sai por R$100, aplicativo por R$100 a R$120. Site maior, com mais telas e sistema por trás, o valor sobe — combinamos antes de começar.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 05 PROCESSO (entrega para o bloco claro) -->
-  <section id="processo" class="proc">
-    <header class="sec-head reveal"><h2>Processo</h2><span class="count">05 etapas</span></header>
-    <div class="proc__track reveal" id="procTrack" role="tablist" aria-label="Etapas do processo">
-      <div class="proc__line" aria-hidden="true"><i id="procFill"></i></div>
-      <button class="proc__step is-on" type="button" role="tab" aria-selected="true"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>01</span><span class="proc__label">Ideia</span></button>
-      <button class="proc__step" type="button" role="tab" aria-selected="false"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>02</span><span class="proc__label">Esboço</span></button>
-      <button class="proc__step" type="button" role="tab" aria-selected="false"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>03</span><span class="proc__label">Construção</span></button>
-      <button class="proc__step" type="button" role="tab" aria-selected="false"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>04</span><span class="proc__label">Ajuste</span></button>
-      <button class="proc__step" type="button" role="tab" aria-selected="false"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>05</span><span class="proc__label">No ar</span></button>
-    </div>
-    <div class="proc__panel reveal">
-      <div class="proc__big" id="procBig" aria-hidden="true">01</div>
-      <div class="proc__copy" id="procCopy">
-        <div class="is-on"><h3>Ideia</h3><p>Anoto qual problema o projeto resolve e pra quem. Se não dá pra explicar em uma frase, ainda não está pronto pra começar.</p></div>
-        <div><h3>Esboço</h3><p>Rascunho as telas e o caminho que a pessoa percorre até o objetivo, antes de escrever a primeira linha de código.</p></div>
-        <div><h3>Construção</h3><p>Monto interface e lógica juntas, testando no celular desde o primeiro dia em vez de deixar pro fim.</p></div>
-        <div><h3>Ajuste</h3><p>Uso, quebro e conserto. Peso da página, tempo de resposta e os detalhes que só aparecem usando de verdade.</p></div>
-        <div><h3>No ar</h3><p>Publico e continuo mexendo. Projeto bom não tem data de encerramento.</p></div>
-      </div>
-      <div class="xs__nav">
-        <button class="icon-btn" id="procPrev" type="button" aria-label="Etapa anterior"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <button class="icon-btn" id="procNext" type="button" aria-label="Próxima etapa"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 18l6-6-6-6"/></svg></button>
-      </div>
-    </div>
-    <div class="section-curtain section-curtain--to-light" id="curtainLight" aria-hidden="true"></div>
-  </section>
-
-  <!-- BLOCO CLARO: projetos + números -->
-  <div class="sheet">
-    <section id="projetos" class="projects">
-      <header class="sec-head reveal">
-        <h2>Projetos</h2>
-        <span class="count">03 criações</span>
-      </header>
-
-      <div class="list">
-      <article class="proj reveal">
-        <div class="proj-info">
-          <span class="bignum" aria-hidden="true">01</span>
-          <div class="proj-meta"><span class="cat">SOFTWARE</span><span class="chip live"><i></i>Online</span></div>
-          <h3>SOFT DOWNLOADER</h3>
-          <p>Seu espaço para downloads.</p>
-          <div class="prog done" style="--v:100"><div class="prog-top"><span>PROGRESSO</span><b><em data-count="100">0</em>%</b></div><div class="prog-bar"><i></i></div><small>Concluído · no ar</small></div>
-          <a class="link" href="https://softdownloader.site/#midias" target="_blank" rel="noopener noreferrer">Acessar projeto <span>↗</span></a>
-        </div>
-        <div class="win">
-          <div class="win-bar"><i></i><span class="url">softdownloader.site</span><span class="wb-tick" aria-hidden="true"></span></div>
-          <div class="win-body contain"><img class="bk" src="assets/soft-downloader.png" alt="" aria-hidden="true" loading="lazy"><img src="assets/soft-downloader.png" alt="Tela inicial do SOFT DOWNLOADER" loading="lazy"></div>
-        </div>
-      </article>
-
-      <article class="proj reveal">
-        <div class="proj-info">
-          <span class="bignum" aria-hidden="true">02</span>
-          <div class="proj-meta"><span class="cat">WEBIPTV</span><span class="chip live"><i></i>Online</span></div>
-          <h3>ASSISTA PLAYER</h3>
-          <p>Player de reprodução para a web.</p>
-          <div class="prog done" style="--v:100"><div class="prog-top"><span>PROGRESSO</span><b><em data-count="100">0</em>%</b></div><div class="prog-bar"><i></i></div><small>Fase de teste · a lista depende do provedor</small></div>
-          <a class="link" href="https://assista-player.vercel.app/" target="_blank" rel="noopener noreferrer">Acessar projeto <span>↗</span></a>
-        </div>
-        <div class="win">
-          <div class="win-bar"><i></i><span class="url">assista-player.vercel.app</span><span class="wb-tick" aria-hidden="true"></span></div>
-          <div class="win-body contain"><img class="bk" src="assets/assista-player.png" alt="" aria-hidden="true" loading="lazy"><img src="assets/assista-player.png" alt="Tela inicial do ASSISTA PLAYER" loading="lazy"></div>
-        </div>
-      </article>
-
-      <article class="proj reveal">
-        <div class="proj-info">
-          <span class="bignum" aria-hidden="true">03</span>
-          <div class="proj-meta"><span class="cat">APLICATIVO</span><span class="chip soon"><i></i>Em breve</span></div>
-          <h3>BLACKE  IPTV</h3>
-          <p>Em modo de otimização.</p>
-          <div class="prog" style="--v:99"><div class="prog-top"><span>PROGRESSO</span><b><em data-count="99">0</em>%</b></div><div class="prog-bar"><i></i></div><small>Ajustando o player · APK ainda estar em modo de otimização</small></div>
-          <span class="link off">APK em breve</span>
-        </div>
-        <div class="win">
-          <div class="win-bar"><i></i><span class="url">em breve</span><span class="wb-tick" aria-hidden="true"></span></div>
-          <div class="win-body gal contain" data-gal="[&quot;assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp&quot;,&quot;assets/uploads/7542d341-cb1d-400f-8218-19b346dd9f24-710ac7.webp&quot;,&quot;assets/uploads/90f8e849-3640-4424-8a97-9add751e4f5d-d2caec.webp&quot;,&quot;assets/uploads/c1ad1187-70d1-4300-b6c6-71452b69c775-7d71a1.webp&quot;]" data-alt="Foto do BLACKE  IPTV"><img class="bk" src="assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp" alt="" aria-hidden="true" loading="lazy"><img src="assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp" alt="Tela inicial do BLACKE  IPTV" loading="lazy"><button type="button" class="g-nav g-prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="g-nav g-next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="g-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><span class="g-count" aria-hidden="true">1/4</span></div>
-        </div>
-      </article>
-      </div>
-
-      <section id="sobre" class="about reveal">
-        <div class="about__photo">
-          <div class="about__mono" aria-hidden="true"><img src="assets/logo.png" alt="" onerror="this.remove()"></div>
-          <span class="about__badge" aria-hidden="true"><i></i></span>
-        </div>
-        <div class="about__text">
-          <header class="sec-head"><h2>Quem faz</h2><span class="count">BLACKE</span></header>
-        <p>Me chamam de <span class="fw">pbhubxx</span>. Faço sites, players e aplicativos sozinho: a ideia, o desenho, o código e o deploy são meus.</p>
-        <p>Comecei quebrando coisa que já existia pra entender como funcionava. Hoje eu monto do zero, e o teste continua o mesmo: abro no meu celular, no 4G, e vejo se aguenta.</p>
-        <p>Trabalho do <span class="fw">Brasil</span>, em português, e respondo eu mesmo. Não tem equipe nem atendimento no meio.</p>
-        </div>
-      </section>
-
-      <div class="band reveal">
-        <div class="band__row">
-          <div class="band__n"><span class="n" data-count="3">0</span><span class="l">criações</span></div>
-          <div class="band__n"><span class="n" data-count="2">0</span><span class="l">no ar</span></div>
-          <div class="band__n"><span class="n" data-count="1">0</span><span class="l">em produção</span></div>
-          <div class="band__n"><span class="n" data-count="99">0</span><span class="l">% médio</span></div>
-        </div>
-      </div>
-      <div class="section-curtain section-curtain--to-dark" id="curtainDark" aria-hidden="true"></div>
-    </section>
-  </div>
-
-  <!-- 07 NOTAS -->
-  <section id="notas" class="ts-sec">
-    <header class="sec-head reveal"><h2>Notas</h2><span class="count"><b id="tsNum">01</b> / 04</span></header>
-    <div class="ts reveal" id="ts">
-      <span class="ts__mark" aria-hidden="true">&rdquo;</span>
-      <div class="ts__list">
-        <figure class="ts__card is-on">
-          <blockquote class="ts__quote">Site bonito que demora cinco segundos pra abrir é um site que ninguém viu.</blockquote>
-        </figure>
-        <figure class="ts__card">
-          <blockquote class="ts__quote">Se eu preciso explicar onde clicar, o botão está no lugar errado.</blockquote>
-        </figure>
-        <figure class="ts__card">
-          <blockquote class="ts__quote">Todo projeto aqui começou porque eu quis usar e não existia do jeito que eu queria.</blockquote>
-        </figure>
-        <figure class="ts__card">
-          <blockquote class="ts__quote">Entregar não é acabar. É a primeira vez que alguém de fora vai mexer.</blockquote>
-        </figure>
-      </div>
-      <div class="ts__dots" id="tsDots" role="tablist" aria-label="Notas">
-        <button type="button" role="tab" aria-selected="true" aria-label="Nota 1" class="is-on"></button>
-        <button type="button" role="tab" aria-selected="false" aria-label="Nota 2"></button>
-        <button type="button" role="tab" aria-selected="false" aria-label="Nota 3"></button>
-        <button type="button" role="tab" aria-selected="false" aria-label="Nota 4"></button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 08 PERGUNTAS -->
-  <section id="faq" class="faq-sec">
-    <header class="sec-head reveal"><h2>Perguntas</h2><span class="count">05</span></header>
-    <div class="faq__list reveal" id="faqList">
-      <div class="faq__item">
-        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">01</span><span class="faq__q">Esses projetos são seus mesmo?</span><span class="faq__icon" aria-hidden="true"></span></button>
-        <div class="faq__panel"><div><p class="faq__a">São. Ideia, design e código meus, do rascunho até o deploy.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">02</span><span class="faq__q">Dá pra usar?</span><span class="faq__icon" aria-hidden="true"></span></button>
-        <div class="faq__panel"><div><p class="faq__a">Os que estão marcados como no ar, sim. É só clicar em Acessar projeto no card do projeto.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">03</span><span class="faq__q">Você aceita trabalho?</span><span class="faq__icon" aria-hidden="true"></span></button>
-        <div class="faq__panel"><div><p class="faq__a">Aceito. Me chama no WhatsApp ou no Telegram com a ideia e a gente conversa.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">04</span><span class="faq__q">Com o que você constrói?</span><span class="faq__icon" aria-hidden="true"></span></button>
-        <div class="faq__panel"><div><p class="faq__a">HTML, CSS e JavaScript na mão na maior parte das vezes. Quando o projeto cresce, entra Next.js.</p></div></div>
-      </div>
-      <div class="faq__item">
-        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">05</span><span class="faq__q">Quanto tempo leva?</span><span class="faq__icon" aria-hidden="true"></span></button>
-        <div class="faq__panel"><div><p class="faq__a">Depende do tamanho. Uma página simples sai em dias; um sistema com conta e banco leva semanas.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 07 POSICIONAMENTO -->
-  <section class="stance" id="posicionamento">
-    <p id="stanceText">Não basta parecer pronto. Tem que abrir rápido, funcionar no celular e fazer sentido pra quem nunca viu.</p>
-  </section>
-
-  <!-- CONTATO -->
-  <section id="contato" class="contact">
-    <div class="cta__card reveal">
-      <header class="sec-head sec-head--center">
-        <h2>Vamos conversar<span class="q">?</span></h2>
-      </header>
-      <p class="lead">Tem um projeto, ideia ou parceria? Me chama.</p>
-
-      <div class="socials">
-        <a class="soc" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
-        <a class="soc" href="https://t.me/pbhubxx" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true" ><path d="M21.6 3.4 2.9 10.6c-1 .4-.9 1.1-.2 1.3l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.3-1.7z" fill="currentColor"/><path class="fold" d="m8.2 13.1 9.4-5.9c.4-.3.8-.1.5.2l-7.6 7-.3 3.3z"/></svg></a>
-        <a class="soc" href="https://instagram.com/pbhubxx" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a>
-        <a class="soc" href="mailto:blackelavex@gmail.com" aria-label="E-mail" title="E-mail"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/></svg></a>
-      </div>
-    </div>
+  <section class="end" id="contato" aria-labelledby="end-h">
+    <img class="end__ninja" src="assets/logo.png" alt="" aria-hidden="true">
+    <h2 id="end-h" class="end__title fit" data-max="230" data-min="64"><span>Tem uma ideia?</span> <span class="red">Me chama.</span></h2>
+    <ul class="contacts" aria-label="Contatos">
+      <li><a class="ct" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer" style="--b:#25D366;--f:#fff" data-hover><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>WhatsApp</span></a></li>
+      <li><a class="ct" href="https://t.me/pbhubxx" target="_blank" rel="noopener noreferrer" style="--b:#26A5E4;--f:#fff" data-hover><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><span>Telegram</span></a></li>
+      <li><a class="ct" href="https://instagram.com/pbhubxx" target="_blank" rel="noopener noreferrer" style="--b:#FF0069;--f:#fff" data-hover><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span>Instagram</span></a></li>
+      <li><a class="ct" href="mailto:blackelavex@gmail.com" style="--b:#EA4335;--f:#fff" data-hover><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg><span>E-mail</span></a></li>
+      <li><a class="ct" href="https://github.com/SOFTX7X" target="_blank" rel="noopener noreferrer" style="--b:#f3f2f0;--f:#08080a" data-hover><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a></li>
+    </ul>
+    <p class="end__note">Escolha por onde falar. Quem responde sou eu.</p>
   </section>
 </main>
 
-<footer>
-  <span>© 2026 / @pbhubxx</span>
-  <div class="foot__mark" aria-hidden="true"><img src="assets/logo.png" alt=""></div>
+<footer class="foot">
+  <div class="foot__row">
+    <a href="https://t.me/pbhubxx" target="_blank" rel="noopener noreferrer" data-hover>Telegram</a>
+    <a href="https://instagram.com/pbhubxx" target="_blank" rel="noopener noreferrer" data-hover>Instagram</a>
+    <a href="mailto:blackelavex@gmail.com" data-hover>blackelavex@gmail.com</a>
+    <a href="https://github.com/SOFTX7X" target="_blank" rel="noopener noreferrer" data-hover>GitHub</a>
+    <a href="privacidade.html" data-hover>Privacidade do Blacke IPTV</a>
+  </div>
+  <p class="foot__copy">© 2026 BLACKE · @pbhubxx</p>
 </footer>
+
+<a class="fab" href="https://wa.me/5592981083928?text=Ol%C3%A1!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer" aria-label="Chamar no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

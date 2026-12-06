@@ -1,478 +1,263 @@
 'use strict';
 /*
-  Gera o index.html a partir do content.json.
+  Gera o index.html (site novo do BLACKE) a partir do content.json.
   - Uso direto:  node build.js      (lê content.json e escreve index.html)
   - Pelo painel: o painel carrega este arquivo e chama build(content).
   Sem dependências. Todo texto vindo do conteúdo é escapado.
+  Arquivos fixos do site: site.css, main.js, vendor/, video/, assets/.
 */
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
-const pad2 = n => String(n).padStart(2, '0');
 const safeUrl = u => { const s = String(u || '').trim(); return /^(https?:\/\/|mailto:|tel:)/i.test(s) ? s : ''; };
 const safeAsset = p => { const s = String(p || '').trim(); return /^assets\/[A-Za-z0-9_\-./]+$/.test(s) && !s.includes('..') ? s : ''; };
-const lines = s => String(s == null ? '' : s).split(/\r?\n/).map(esc).join('<br>');
-const flat = s => String(s == null ? '' : s).replace(/\s*\r?\n\s*/g, ' ').trim();
+const flat = s => String(s == null ? '' : s).replace(/\s*\r?\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+const pad2 = n => String(n).padStart(2, '0');
+/* *texto* vira destaque vermelho */
+const accent = s => esc(flat(s)).replace(/\*([^*]+)\*/g, '<span class="red">$1</span>');
 
-/* ---------- ícones das redes ---------- */
-const SVG = (inner, attrs = 'fill="none" stroke="currentColor" stroke-width="1.9"') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${attrs}>${inner}</svg>`;
-const ICONS = {
-  whatsapp: SVG('<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>', 'fill="currentColor"'),
-  telegram: SVG('<path d="M21.6 3.4 2.9 10.6c-1 .4-.9 1.1-.2 1.3l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3-14.3c.3-1.3-.5-1.9-1.3-1.7z" fill="currentColor"/><path class="fold" d="m8.2 13.1 9.4-5.9c.4-.3.8-.1.5.2l-7.6 7-.3 3.3z"/>', ''),
-  instagram: SVG('<rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/>'),
-  email: SVG('<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/>', 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"'),
-  youtube: SVG('<rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10 9.2 5 2.8-5 2.8z" fill="currentColor" stroke="none"/>', 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"'),
-  link: SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"')
-};
-const DEFAULT_LABEL = { whatsapp: 'WhatsApp', telegram: 'Telegram', instagram: 'Instagram', email: 'E-mail', youtube: 'YouTube', link: 'Link' };
+/* ---------- ícones das marcas (Simple Icons, CC0) ---------- */
+const BRAND = {"whatsapp":{"p":"M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z","b":"#25D366","f":"#fff"},"telegram":{"p":"M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z","b":"#26A5E4","f":"#fff"},"instagram":{"p":"M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077","b":"#FF0069","f":"#fff"},"email":{"p":"M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z","b":"#EA4335","f":"#fff"},"github":{"p":"M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12","b":"#f3f2f0","f":"#08080a"},"youtube":{"p":"M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z","b":"#FF0000","f":"#fff"},"tiktok":{"p":"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z","b":"#f3f2f0","f":"#08080a"}};
+const LINK_PATH = 'M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a1 1 0 1 1 1.4 1.4L12 13.4a1 1 0 0 1-1.4 0ZM8.5 19a4.5 4.5 0 0 1-3.2-7.7l2.1-2.1a1 1 0 0 1 1.4 1.4l-2.1 2.1a2.5 2.5 0 0 0 3.5 3.5l2.1-2.1a1 1 0 0 1 1.4 1.4l-2.1 2.1A4.5 4.5 0 0 1 8.5 19Zm7.3-4.8a1 1 0 0 1-.7-1.7l2.1-2.1a2.5 2.5 0 0 0-3.5-3.5l-2.1 2.1a1 1 0 0 1-1.4-1.4l2.1-2.1a4.5 4.5 0 0 1 6.4 6.4l-2.1 2.1a1 1 0 0 1-.8.2Z';
+const svg = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+const ICONS = {};
+for (const k of Object.keys(BRAND)) ICONS[k] = svg(BRAND[k].p);
+ICONS.link = svg(LINK_PATH);
+const DEFAULT_LABEL = { whatsapp: 'WhatsApp', telegram: 'Telegram', instagram: 'Instagram', email: 'E-mail', github: 'GitHub', youtube: 'YouTube', tiktok: 'TikTok', link: 'Link' };
+
+function waNumber(c) {
+  const l = ((c.contact || {}).links || []).find(x => x.type === 'whatsapp');
+  let d = String((l && l.value) || '').replace(/\D/g, '');
+  if (d && !d.startsWith('55') && d.length <= 11) d = '55' + d;
+  return d;
+}
+const wa = (num, msg) => num ? `https://wa.me/${num}?text=${encodeURIComponent(msg || 'Olá! Vim pelo seu site.')}` : '#contato';
 
 function contactHref(l) {
   const v = String(l.value || '').trim();
   if (!v) return '';
   switch (l.type) {
-    case 'whatsapp': {
-      let d = v.replace(/\D/g, '');
-      if (!d) return '';
-      if (!d.startsWith('55') && d.length <= 11) d = '55' + d;
-      return `https://wa.me/${d}?text=${encodeURIComponent('Olá! Vim pelo seu site.')}`;
-    }
+    case 'whatsapp': { let d = v.replace(/\D/g, ''); if (!d) return ''; if (!d.startsWith('55') && d.length <= 11) d = '55' + d; return wa(d); }
     case 'telegram': return `https://t.me/${encodeURIComponent(v.replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, ''))}`;
     case 'instagram': return `https://instagram.com/${encodeURIComponent(v.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/$/, ''))}`;
     case 'email': return /^[^\s@<>"]+@[^\s@<>"]+$/.test(v) ? `mailto:${v}` : '';
+    case 'github': return /^https?:\/\//i.test(v) ? safeUrl(v) : `https://github.com/${encodeURIComponent(v.replace(/^@/, ''))}`;
     default: return safeUrl(v);
   }
 }
+const ext = href => /^mailto:|^#/.test(href) ? '' : ' target="_blank" rel="noopener noreferrer"';
 
-function socials(links) {
+function contactTiles(links) {
   return (links || []).map(l => {
     const href = contactHref(l);
     if (!href) return '';
     const type = ICONS[l.type] ? l.type : 'link';
+    const b = BRAND[type] || { b: '#e3242b', f: '#fff' };
     const label = l.label || DEFAULT_LABEL[type] || 'Link';
-    const ext = type === 'email' ? '' : ' target="_blank" rel="noopener noreferrer"';
-    return `        <a class="soc" href="${esc(href)}"${ext} aria-label="${esc(label)}" title="${esc(label)}">${ICONS[type]}</a>`;
+    return `      <li><a class="ct" href="${esc(href)}"${ext(href)} style="--b:${b.b};--f:${b.f}" data-hover>${ICONS[type]}<span>${esc(label)}</span></a></li>`;
   }).filter(Boolean).join('\n');
 }
 
-function project(p, i) {
+function project(p) {
+  const name = flat(p.name);
+  const words = name.toUpperCase().split(' ').filter(Boolean);
+  const big = flat(p.big || '') || (words[0] === 'BLACKE' && words.length > 1 ? words[words.length - 1] : words[0] || '');
   const st = p.status || {};
-  const AL = { live: ['online', 'no ar', 'ao vivo'], wip: ['em andamento', 'em desenvolvimento', 'desenvolvendo'], soon: ['em breve', 'breve', 'lançamento', 'lancamento'], off: ['pausado', 'em pausa', 'offline', 'fora do ar'] };
-  const lbl = (st.label || '').trim().toLowerCase();
-  const sType = Object.keys(AL).find(k => AL[k].includes(lbl)) || st.type;
-  const chipCls = ['live', 'wip', 'soon', 'off'].includes(sType) ? 'chip ' + sType : 'chip';
-  const meta = (p.category || st.label)
-    ? `<div class="proj-meta">${p.category ? `<span class="cat">${esc(p.category)}</span>` : ''}${st.label ? `<span class="${chipCls}"><i></i>${esc(st.label)}</span>` : ''}</div>`
-    : '';
-
-  let prog = '';
-  const pv = p.progress && p.progress.value;
-  if (pv !== undefined && pv !== null && pv !== '' && !isNaN(+pv)) {
-    const v = Math.max(0, Math.min(100, Math.round(+pv)));
-    const note = p.progress.note ? `<small>${esc(p.progress.note)}</small>` : '';
-    prog = `<div class="prog${v === 100 ? ' done' : ''}" style="--v:${v}"><div class="prog-top"><span>PROGRESSO</span><b><em data-count="${v}">0</em>%</b></div><div class="prog-bar"><i></i></div>${note}</div>`;
-  }
-
-  const lk = p.link || {};
-  const url = safeUrl(lk.url);
-  const link = url
-    ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(lk.label || 'Acessar projeto')} <span>↗</span></a>`
-    : (lk.label ? `<span class="link off">${esc(lk.label)}</span>` : '');
-
+  const live = st.type === 'live';
+  const dot = live ? 'dot--on' : 'dot--soon';
+  const tag = flat(p.tag || '') || (live ? ('No ar' + (/teste/i.test((p.progress && p.progress.note) || '') ? ' · em teste' : '')) : (st.label || 'Em breve'));
+  const url = safeUrl(p.link && p.link.url);
   const img = safeAsset(p.image);
-  let body = img
-    ? (p.fit === 'fill'
-      ? `<div class="win-body fill"><img src="${esc(img)}" alt="${esc('Tela inicial do ' + flat(p.name))}" loading="lazy"></div>`
-      : p.fit === 'contain'
-      ? `<div class="win-body contain"><img class="bk" src="${esc(img)}" alt="" aria-hidden="true" loading="lazy"><img src="${esc(img)}" alt="${esc('Tela inicial do ' + flat(p.name))}" loading="lazy"></div>`
-      : `<div class="win-body"><img src="${esc(img)}" alt="${esc('Tela inicial do ' + flat(p.name))}" loading="lazy"></div>`)
-    : `<div class="win-body soon"><img class="mark" src="assets/logo.png" alt=""><span class="ph">${esc(p.soonLabel || 'EM BREVE')}</span><span class="bar"></span></div>`;
-
-  const gal = img ? [img, ...(Array.isArray(p.gallery) ? p.gallery : []).map(safeAsset).filter(Boolean)] : [];
-  if (gal.length > 1) {
-    body = body.replace(/^<div class="win-body([^"]*)">/, (m, c) => `<div class="win-body gal${c}" data-gal="${esc(JSON.stringify(gal))}" data-alt="${esc('Foto do ' + flat(p.name))}">`)
-      .replace(/<\/div>$/, `<button type="button" class="g-nav g-prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="g-nav g-next" aria-label="Próxima foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="g-dots" aria-hidden="true">${gal.map((_, k) => `<i${k ? '' : ' class="on"'}></i>`).join('')}</div><span class="g-count" aria-hidden="true">1/${gal.length}</span></div>`);
-  }
-
-  return `      <article class="proj reveal">
-        <div class="proj-info">
-          <span class="bignum" aria-hidden="true">${pad2(i + 1)}</span>
-          ${[meta, `<h3>${esc(flat(p.name))}</h3>`, p.description ? `<p>${esc(p.description)}</p>` : '', prog, link].filter(Boolean).join('\n          ')}
-        </div>
-        <div class="win">
-          <div class="win-bar"><i></i><span class="url">${esc(hostOf(p.link && p.link.url) || 'em breve')}</span><span class="wb-tick" aria-hidden="true"></span></div>
-          ${body}
-        </div>
-      </article>`;
+  const shot = img ? `<img src="${esc(img)}" alt="${esc('Tela do ' + name)}">` : `<img src="assets/logo.png" alt="" style="width:40%;margin:12% auto">`;
+  const label = (p.link && p.link.label) || (url ? 'Abrir o site' : 'Em breve');
+  return `        <article class="proj" data-cursor="${url ? 'Abrir' : 'Em breve'}">
+          <p class="proj__big" aria-hidden="true">${esc(big)}</p>
+          ${url ? `<a class="proj__shot" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc('Abrir o ' + name)}">${shot}</a>` : `<div class="proj__shot">${shot}</div>`}
+          <div class="proj__info">
+            <p class="tag"><span class="dot ${dot}"></span>${esc(tag)}</p>
+            <h3>${esc(name)}</h3>
+            ${p.description ? `<p>${esc(flat(p.description))}</p>` : ''}
+            ${url ? `<a class="arrow-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-hover>${esc(label)} <b>↗</b></a>` : `<span class="arrow-link arrow-link--off">${esc(label)}</span>`}
+          </div>
+        </article>`;
 }
 
-/* Mini-interfaces do bento "Como eu penso". São maquetes em CSS puro:
-   nada de imagem, nada de JS — cada uma se monta sozinha em laço. */
-const MINI = [
-  /* 01 estrutura */
-  `<div class="mk mk--page">
-     <div class="mk__s mk__nav"><i class="dot"></i><span class="b" style="width:34px"></span><span class="pill"></span></div>
-     <div class="mk__s mk__hero"><span class="b b--lg" style="width:62%"></span><span class="b" style="width:44%"></span><span class="pill pill--blue"></span></div>
-     <div class="mk__s mk__cols"><span></span><span></span><span></span></div>
-   </div>`,
-  /* 02 o clique */
-  `<div class="mk mk--cta">
-     <span class="b" style="width:70%"></span><span class="b" style="width:52%"></span>
-     <span class="pill pill--blue"></span>
-   </div>
-   <svg class="tk__cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10.4 19z" fill="#fff" stroke="#0a0a12" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
-  /* 03 hierarquia */
-  `<div class="mk mk--type">
-     <span class="b t1"></span><span class="b t2"></span>
-     <span class="b t3"></span><span class="b t4"></span><span class="b t5"></span>
-   </div>`,
-  /* 04 o momento */
-  `<div class="mk mk--scroll">
-     <div class="mk__feed">
-       <span class="b" style="width:80%"></span><span class="b" style="width:64%"></span>
-       <div class="mk__arg"><i></i><span class="b"></span></div>
-       <span class="b" style="width:72%"></span><span class="b" style="width:56%"></span>
-       <span class="b" style="width:68%"></span>
-     </div>
-     <span class="mk__track"></span>
-   </div>`,
-  /* 05 interação */
-  `<div class="mk mk--toggle">
-     <div class="mk__row"><span class="mk__sw"></span><span class="bars"><span class="b" style="width:70%"></span><span class="b" style="width:46%"></span></span></div>
-     <div class="mk__row mk__row--b"><span class="mk__sw"></span><span class="bars"><span class="b" style="width:60%"></span><span class="b" style="width:38%"></span></span></div>
-   </div>`,
-  /* 06 a oferta */
-  `<div class="mk mk--plans">
-     <div class="plan"><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill"></span></div>
-     <div class="plan plan--hot"><span class="tagpill"></span><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill pill--blue"></span></div>
-     <div class="plan"><span class="b price"></span><div class="chk"><i></i><span class="b"></span></div><div class="chk"><i></i><span class="b"></span></div><span class="pill"></span></div>
-   </div>`,
+const DEFAULT_PRICES = [
+  { kind: 'Site', prefix: 'R$', value: '100', extra: '', title: 'Site simples', text: 'Uma página bonita, rápida no celular e no ar com o seu link.', button: 'Quero um site', message: 'Olá! Quero um site simples.' },
+  { kind: 'Aplicativo', prefix: 'R$', value: '100', extra: '–120', title: 'App sob encomenda', text: 'Aplicativo Android do seu jeito. Projeto maior, a gente combina antes.', button: 'Quero um app', message: 'Olá! Quero um aplicativo.' },
+  { kind: 'Parceria', prefix: '', value: 'Anúncio', extra: '', title: 'Sua marca nos meus projetos', text: 'Banner na tela inicial dos meus sites e apps, sem pop-up. Valor a combinar.', button: 'Propor parceria', message: 'Olá! Quero falar sobre parceria por anúncio.' }
 ];
 
-/* Desenhos dos cartões de serviço. Mesma regra do bento: CSS puro,
-   nenhuma imagem, nenhum JS. Cada um se monta em laço. */
-const SVCVIZ = [
-  /* site do zero  */ `<div class="sv sv--build"><i class="sv__b1"></i><i class="sv__b2"></i><i class="sv__b3"></i><i class="sv__b4"></i></div>`,
-  /* landing       */ `<div class="sv sv--land"><i class="sv__h"></i><i class="sv__p"></i><i class="sv__btn"></i><i class="sv__ray"></i></div>`,
-  /* player        */ `<div class="sv sv--play"><i class="sv__screen"></i><i class="sv__tri"></i><i class="sv__bar"></i></div>`,
-  /* painel        */ `<div class="sv sv--panel"><i class="sv__side"></i><i class="sv__r1"></i><i class="sv__r2"></i><i class="sv__r3"></i></div>`,
-  /* velocidade    */ `<div class="sv sv--speed"><svg viewBox="0 0 48 30" aria-hidden="true"><path class="sv__arcbg" d="M5 27a19 19 0 0 1 38 0" pathLength="100"/><path class="sv__arc" d="M5 27a19 19 0 0 1 38 0" pathLength="100"/></svg><i class="sv__nee"></i></div>`,
-  /* manutenção    */ `<div class="sv sv--keep"><i class="sv__n1"></i><i class="sv__n2"></i><i class="sv__n3"></i><i class="sv__wire"></i></div>`,
-];
-
-function accentTitle(t) {
-  const m = String(t || '').match(/^([\s\S]*?)([?!]?)$/);
-  return esc(m[1]) + (m[2] ? `<span class="q">${esc(m[2])}</span>` : '');
+function priceCard(p, i, num, last) {
+  const isNum = /^\d+$/.test(String(p.value || ''));
+  const v = isNum
+    ? `<p class="sc__v">${p.prefix ? `<small>${esc(p.prefix)}</small>` : ''}<span data-num="${esc(p.value)}">${esc(p.value)}</span>${p.extra ? `<em>${esc(p.extra)}</em>` : ''}</p>`
+    : `<p class="sc__v sc__v--txt">${esc(p.value)}</p>`;
+  return `      <article class="sc sc--${Math.min(i + 1, 3)}">
+        <p class="sc__k">${esc(p.kind)}</p>
+        ${v}
+        <div class="sc__b"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+        <a class="btn ${last ? 'btn--dark' : 'btn--red'}" href="${esc(wa(num, p.message))}"${ext(wa(num, p.message))} data-hover><span>${esc(p.button || 'Chamar no WhatsApp')}</span><b>→</b></a></div>
+      </article>`;
 }
 
 function build(c) {
   c = c || {};
   const site = c.site || {}, hero = c.hero || {}, contact = c.contact || {};
-  const brand = (site.brand || 'BLACKE').toString().toUpperCase();
-  const projects = Array.isArray(c.projects) ? c.projects : [];
-  const phrases = (hero.phrases || []).map(s => String(s)).filter(s => s.trim());
-  const mqWords = (c.marquee || []).map(s => String(s).trim()).filter(Boolean);
-  if (!mqWords.length) mqWords.push(brand);
-  const bandAria = mqWords.join(' · ');
-  const marquee = (c.marquee || []).map(s => String(s)).filter(s => s.trim());
-  const data = JSON.stringify({ phrases: phrases.length ? phrases : [''], marquee: marquee.length ? marquee : [brand] }).replace(/</g, '\\u003c');
-  const count = projects.length === 1 ? '01 criação' : `${pad2(projects.length)} criações`;
-  const letters = [...brand].map((ch, i) => `<span style="--i:${i}">${esc(ch)}</span>`).join('');
-  const curtain = [0, 1, 2, 3, 4, 5, 6].map(k => `<i style="--k:${k}"></i>`).join('');
-
-  /* ---------------- seções novas (estrutura longa) ---------------- */
-  const ICO = {
-    seta: SVG('<path d="M7 17 17 7M8 7h9v9"/>'),
-    esq: SVG('<path d="M15 18l-6-6 6-6"/>'),
-    dir: SVG('<path d="M9 18l6-6-6-6"/>'),
-  };
-
-  /* 01 · vitrine: os projetos num cilindro 3D */
-  const vitrine = projects.length ? `
-  <section id="vitrine" class="xs">
-    <header class="sec-head reveal"><h2>Vitrine</h2><span class="count">arraste para girar</span></header>
-    <div class="xs__stage" id="xsStage">
-      <div class="xs__glow" aria-hidden="true"></div>
-      <div class="xs__ring" id="xsRing">
-${projects.map((p, i) => { const img = safeAsset(p.image); return `        <article class="xs__card" data-i="${i}">${img ? `<img class="xs__bk" src="${img}" alt="" aria-hidden="true" loading="lazy" draggable="false"><img class="xs__img" src="${img}" alt="" loading="lazy" draggable="false">` : ''}<span class="xs__label">${esc(flat(p.name))}</span></article>`; }).join('\n')}
-      </div>
-    </div>
-    <div class="xs__info">
-      <span class="xs__count"><b id="xsNum">01</b> / ${pad2(projects.length)}</span>
-      <div class="xs__text" id="xsText">
-${projects.map((p, i) => `        <div${i === 0 ? ' class="is-on"' : ''}><div class="xs__name">${esc(flat(p.name))}</div><div class="xs__role">${esc(p.category || '')}</div><div class="xs__desc">${esc(flat(p.description))}</div></div>`).join('\n')}
-      </div>
-      <div class="xs__nav">
-        <button class="icon-btn" id="xsPrev" type="button" aria-label="Projeto anterior">${ICO.esq}</button>
-        <button class="icon-btn" id="xsNext" type="button" aria-label="Próximo projeto">${ICO.dir}</button>
-      </div>
-    </div>
-  </section>` : '';
-
-  /* 02 · como eu penso: bento de mini-interfaces que se montam sozinhas */
-  const pensar = Array.isArray(c.thinking) && c.thinking.length ? `
-  <section id="pensar" class="think">
-    <header class="sec-head reveal"><h2>Como eu penso</h2><span class="count">${pad2(c.thinking.length)} princípios</span></header>
-    <div class="tk__grid reveal" id="tkGrid">
-${c.thinking.slice(0, 6).map((t, i) => `      <article class="tk${i === 0 || i === 5 ? ' tk--wide' : ''}">
-        <div class="tk__viz" aria-hidden="true">${MINI[i] || ''}</div>
-        <div class="tk__body"><span class="tk__no">${pad2(i + 1)}</span><h3 class="tk__t">${esc(flat(t))}</h3></div>
-      </article>`).join('\n')}
-    </div>
-  </section>` : '';
-
-  /* 03 · processo: linha do tempo com anel que preenche sozinho */
-  const etapas = Array.isArray(c.process) ? c.process.slice(0, 6) : [];
-  const processo = etapas.length ? `
-  <section id="processo" class="proc">
-    <header class="sec-head reveal"><h2>Processo</h2><span class="count">${pad2(etapas.length)} etapas</span></header>
-    <div class="proc__track reveal" id="procTrack" role="tablist" aria-label="Etapas do processo">
-      <div class="proc__line" aria-hidden="true"><i id="procFill"></i></div>
-${etapas.map((e, i) => `      <button class="proc__step${i === 0 ? ' is-on' : ''}" type="button" role="tab" aria-selected="${i === 0}"><span class="proc__node"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" pathLength="100"/></svg>${pad2(i + 1)}</span><span class="proc__label">${esc(e.title || '')}</span></button>`).join('\n')}
-    </div>
-    <div class="proc__panel reveal">
-      <div class="proc__big" id="procBig" aria-hidden="true">01</div>
-      <div class="proc__copy" id="procCopy">
-${etapas.map((e, i) => `        <div${i === 0 ? ' class="is-on"' : ''}><h3>${esc(e.title || '')}</h3><p>${esc(flat(e.text))}</p></div>`).join('\n')}
-      </div>
-      <div class="xs__nav">
-        <button class="icon-btn" id="procPrev" type="button" aria-label="Etapa anterior">${ICO.esq}</button>
-        <button class="icon-btn" id="procNext" type="button" aria-label="Próxima etapa">${ICO.dir}</button>
-      </div>
-    </div>
-    <div class="section-curtain section-curtain--to-light" id="curtainLight" aria-hidden="true"></div>
-  </section>` : '';
-
-  /* números da faixa: saem dos próprios projetos, nada inventado */
-  const noAr = projects.filter(p => (p.status || {}).type === 'live').length;
-  const emDev = projects.filter(p => ['wip', 'soon'].includes((p.status || {}).type)).length;
-  /* trunca em vez de arredondar: 99,67 virando 100 daria a entender que
-     está tudo pronto, com um projeto ainda em breve */
-  const media = projects.length
-    ? Math.floor(projects.reduce((s, p) => s + (Number((p.progress || {}).value) || 0), 0) / projects.length)
-    : 0;
-  const numeros = projects.length ? `
-      <div class="band reveal">
-        <div class="band__row">
-          <div class="band__n"><span class="n" data-count="${projects.length}">0</span><span class="l">criações</span></div>
-          <div class="band__n"><span class="n" data-count="${noAr}">0</span><span class="l">no ar</span></div>
-          <div class="band__n"><span class="n" data-count="${emDev}">0</span><span class="l">em produção</span></div>
-          <div class="band__n"><span class="n" data-count="${media}">0</span><span class="l">% médio</span></div>
-        </div>
-      </div>` : '';
-
-  /* 06 · perguntas */
-  const faq = Array.isArray(c.faq) && c.faq.length ? `
-  <section id="faq" class="faq-sec">
-    <header class="sec-head reveal"><h2>Perguntas</h2><span class="count">${pad2(c.faq.length)}</span></header>
-    <div class="faq__list reveal" id="faqList">
-${c.faq.map((f, i) => `      <div class="faq__item">
-        <button class="faq__row" type="button" aria-expanded="false"><span class="faq__num">${pad2(i + 1)}</span><span class="faq__q">${esc(flat(f.q))}</span><span class="faq__icon" aria-hidden="true"></span></button>
-        <div class="faq__panel"><div><p class="faq__a">${esc(flat(f.a))}</p></div></div>
-      </div>`).join('\n')}
-    </div>
-  </section>` : '';
-
-  /* 07 · posicionamento: frase grande que acende palavra por palavra */
-  const stance = (c.stance || '').trim() ? `
-  <section class="stance" id="posicionamento">
-    <p id="stanceText">${lines(c.stance)}</p>
-  </section>` : '';
-
-
-
-  /* 01 · serviços: grelha de seis, com a luz seguindo o cursor */
-  const servicos = Array.isArray(c.services) && c.services.length ? `
-  <section id="servicos" class="svc-sec">
-    <header class="sec-head reveal"><h2>O que eu faço</h2><span class="count">${pad2(Math.min(c.services.length, 6))} frentes</span></header>
-    <div class="svc__grid reveal" id="svcGrid">
-${c.services.slice(0, 6).map((s, i) => `      <article class="svc svc--${i + 1}${i === 5 ? ' svc--wide' : ''}" style="--k:${i}">
-        <span class="svc__spot" aria-hidden="true"></span>
-        <span class="svc__no">${pad2(i + 1)}</span>
-        <div class="svc__media" aria-hidden="true">${SVCVIZ[i] || ''}</div>
-        <div class="svc__body">
-          <h3>${esc(flat(s.t))}</h3>
-          <p>${esc(flat(s.x))}</p>
-        </div>
-        <span class="svc__arrow" aria-hidden="true">${ICO.seta}</span>
-      </article>`).join('\n')}
-    </div>
-    <div class="svc__cta reveal"><a class="btn magnetic" href="#contato">Quero um desses ${ICO.seta}</a></div>
-  </section>` : '';
-
-  /* 04 · modelos: três formas de começar, uma delas em destaque */
-  const modelos = Array.isArray(c.models) && c.models.length ? `
-  <section id="modelos" class="mf-sec">
-    <header class="sec-head sec-head--center reveal"><h2>Como a gente começa</h2><span class="count">${pad2(c.models.length)} caminhos</span></header>
-    <div class="mf__grid reveal">
-${c.models.slice(0, 4).map((m, i) => `      <div class="mf__cell${m.hot ? ' is-hot' : ''}" style="--k:${i}">
-        <span class="mf__no">${pad2(i + 1)}</span>
-        <div class="mf__icon" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h3>${esc(flat(m.t))}</h3>
-        <p>${esc(flat(m.x))}</p>${m.hot ? '\n        <span class="mf__flag">mais pedido</span>' : ''}
-      </div>`).join('\n')}
-    </div>
-  </section>` : '';
-
-  /* · notas: o mesmo carrossel que a referência usa para depoimento.
-     Aqui, enquanto não houver recado de cliente de verdade, roda frase
-     minha: quem tiver "by" aparece assinado, quem não tiver fica sem
-     assinatura em vez de virar elogio de um cliente que não existe. */
-  const notas = Array.isArray(c.quotes) && c.quotes.length ? `
-  <section id="notas" class="ts-sec">
-    <header class="sec-head reveal"><h2>${c.quotes.some(q => (q.by || '').trim()) ? 'O que dizem' : 'Notas'}</h2><span class="count"><b id="tsNum">01</b> / ${pad2(c.quotes.length)}</span></header>
-    <div class="ts reveal" id="ts">
-      <span class="ts__mark" aria-hidden="true">&rdquo;</span>
-      <div class="ts__list">
-${c.quotes.map((q, i) => `        <figure class="ts__card${i === 0 ? ' is-on' : ''}">
-          <blockquote class="ts__quote">${esc(flat(q.text))}</blockquote>${(q.by || '').trim() ? `
-          <figcaption class="ts__by"><span class="n">${esc(flat(q.by))}</span>${(q.role || '').trim() ? `<span class="r">${esc(flat(q.role))}</span>` : ''}</figcaption>` : ''}
-        </figure>`).join('\n')}
-      </div>
-      <div class="ts__dots" id="tsDots" role="tablist" aria-label="Notas">
-${c.quotes.map((q, i) => `        <button type="button" role="tab" aria-selected="${i === 0}" aria-label="Nota ${i + 1}"${i === 0 ? ' class="is-on"' : ''}></button>`).join('\n')}
-      </div>
-    </div>
-  </section>` : '';
-
-  /* · sobre: entra no bloco claro, junto dos projetos */
-  const ab = c.about || {};
-  const abBody = (Array.isArray(ab.body) ? ab.body : []).map(p =>
-    /* *palavra* vira destaque roxo, pra não precisar escrever HTML no painel */
-    `        <p>${esc(flat(p)).replace(/\*([^*]+)\*/g, '<span class="fw">$1</span>')}</p>`).join('\n');
-  const abFoto = safeAsset(ab.photo);
-  const sobre = abBody ? `
-      <section id="sobre" class="about reveal">
-        <div class="about__photo">
-${abFoto ? `          <img src="${abFoto}" alt="" loading="lazy">` : `          <div class="about__mono" aria-hidden="true"><img src="assets/logo.png" alt="" onerror="this.remove()"></div>`}
-          <span class="about__badge" aria-hidden="true"><i></i></span>
-        </div>
-        <div class="about__text">
-          <header class="sec-head"><h2>${esc(ab.title || 'Quem faz')}</h2><span class="count">${esc(brand)}</span></header>
-${abBody}
-        </div>
-      </section>` : '';
+  const num = waNumber(c);
+  const W = wa(num);
+  const projects = (c.projects || []).filter(p => p && flat(p.name));
+  const services = (c.services || []).filter(s => s && s.t);
+  const prices = Array.isArray(c.prices) && c.prices.length ? c.prices : DEFAULT_PRICES;
+  const title = flat(site.title) || 'BLACKE · sites, players e apps feitos do zero';
+  const desc = flat(site.description) || 'Portfólio do pbhubxx: sites, players e aplicativos feitos do zero.';
+  const line1 = flat(hero.line1) || 'Sites, players e apps';
+  const line2 = flat(hero.line2) || 'feitos do zero.';
+  const kicker = flat(hero.kicker) || '@pbhubxx · portfólio 2026';
+  const say = c.say || 'Eu sou o pbhubxx. Criei sozinho o Soft Downloader, o Assista Player e o Blacke IPTV. *Agora eu faço o seu.*';
+  const endTitle = flat(contact.title) || 'Tem uma ideia? *Me chama.*';
+  const endParts = endTitle.match(/^(.*?)\s*\*([^*]+)\*\s*$/);
+  const endH = endParts ? `<span>${esc(endParts[1])}</span> <span class="red">${esc(endParts[2])}</span>` : `<span>${esc(endTitle)}</span>`;
+  const meta = hero.meta || ['Site a partir de R$100', 'Brasil · 2026'];
+  const links = contact.links || [];
+  const tg = links.find(l => l.type === 'telegram'), ig = links.find(l => l.type === 'instagram'), em = links.find(l => l.type === 'email'), gh = links.find(l => l.type === 'github');
+  const footLinks = [tg, ig, em, gh].filter(Boolean).map(l => { const h = contactHref(l); return h ? `    <a href="${esc(h)}"${ext(h)} data-hover>${esc(l.type === 'email' ? l.value : (l.label || DEFAULT_LABEL[l.type]))}</a>` : ''; }).filter(Boolean).join('\n');
+  const menuLinks = links.filter(l => l.type !== 'email').map(l => { const h = contactHref(l); return h ? `    <a href="${esc(h)}"${ext(h)}>${esc(l.label || DEFAULT_LABEL[l.type] || 'Link')}</a>` : ''; }).filter(Boolean).join('\n');
+  const n = projects.length;
 
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b0b10">
-<meta name="description" content="${esc(site.description)}">
-<title>${esc(site.title)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="video/hero-poster.jpg">
+<meta name="theme-color" content="#08080a">
+<link rel="icon" href="assets/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" href="assets/logo.png">
-<link rel="stylesheet" href="style.css">
-<script>window.__SITE=${data};</script>
-<script src="script.js" defer></script>
-<noscript><style>.curtain,.intro{display:none}.loading *,.loading{animation-play-state:running!important}</style></noscript>
-<script>try{if(sessionStorage.getItem("introSeen"))document.documentElement.classList.add("seen")}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
-<body class="loading">
-<div class="intro" aria-hidden="true">
-  <div class="half a"></div><div class="half b"></div>
-  <svg class="slash" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 60 L100 40" pathLength="1"/></svg>
-  <div class="intro-core">
-    <img src="assets/logo.png" alt="">
-    <div class="intro-word">${letters}</div>
-    <i class="intro-line"></i>
-    <small>${esc((c.intro || {}).line)}</small>
-  </div>
-</div>
-<div class="curtain" data-s="out" aria-hidden="true">${curtain}</div>
-<canvas id="bg" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<div class="spot" aria-hidden="true"></div>
-<div class="progress" aria-hidden="true"></div>
+<body>
+<!-- Gerado pelo build.js a partir do content.json. Não edite este arquivo à mão: use o painel. -->
 
-<header>
-  <a class="logo" href="#inicio"><img src="assets/logo.png" alt="" onerror="this.remove()"><b>${esc(brand)}</b><span>_</span></a>
-  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Abrir menu"><i></i><i></i><i></i></button>
-  <nav aria-label="Navegação" id="siteNav">
-    <a href="#inicio" data-spy="inicio">Início</a>
-    <a href="#servicos" data-spy="servicos">Serviços</a>
-    <a href="#vitrine" data-spy="vitrine">Vitrine</a>
-    <a href="#processo" data-spy="processo">Processo</a>
-    <a href="#projetos" data-spy="projetos">Projetos</a>
-    <a href="#sobre" data-spy="sobre">Sobre</a>
-    <a href="#contato" class="nav-cta magnetic" data-spy="contato">Contato</a>
-  </nav>
+<div class="loader" aria-hidden="true">
+  <img class="loader__logo" src="assets/logo.png" alt="">
+  <p class="loader__count"><span>000</span></p>
+  <p class="loader__word">BLACKE</p>
+  <div class="loader__bar"></div>
+</div>
+<div class="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="cur" aria-hidden="true"><div class="cur__dot"></div><div class="cur__ring"><span class="cur__txt"></span></div></div>
+
+<header class="top">
+  <a class="top__logo" href="#inicio" data-hover><img src="assets/logo.png" alt="" width="40" height="30"><span>BLACKE</span></a>
+  <div class="top__right">
+    <a class="top__wa" href="${esc(W)}"${ext(W)} data-hover>WhatsApp</a>
+    <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu" data-hover><span class="top__menu-t">Menu</span><span class="top__burger"><i></i><i></i></span></button>
+  </div>
 </header>
 
-<main id="inicio">
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-in">
-    <img class="hero-logo" src="assets/logo.png" alt="Logo ${esc(brand)}" width="564" height="427">
-    <p class="tag"><i></i> ${esc(hero.tag)}</p>
-    <h1 class="glitch" data-text="${esc(brand)}" aria-label="${esc(brand)}"></h1>
-    <p class="typing"><span id="typed"></span><b class="caret"></b></p>
-    <div class="hero-actions">
-      <a class="btn magnetic" href="#projetos">${esc(hero.primary || 'Ver projetos')}</a>
-      <a class="btn ghost magnetic" href="#contato">${esc(hero.secondary || 'Falar comigo')}</a>
+<nav class="menu" id="menu" aria-label="Menu" hidden>
+  <ul class="menu__list">
+    <li><a href="#projetos"><small>01</small><span>Projetos</span></a></li>
+    <li><a href="#servicos"><small>02</small><span>Serviços</span></a></li>
+    <li><a href="#precos"><small>03</small><span>Preços e parcerias</span></a></li>
+    <li><a href="#contato"><small>04</small><span>Contato</span></a></li>
+  </ul>
+  <div class="menu__foot">
+${menuLinks}
+  </div>
+</nav>
+
+<main>
+  <section class="hero" id="inicio" aria-labelledby="hero-h">
+    <div class="hero__media">
+      <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="video/hero-poster.jpg">
+        <source src="video/hero-mobile.mp4" type="video/mp4" media="(max-width: 760px)">
+        <source src="video/hero.mp4" type="video/mp4">
+      </video>
+      <div class="hero__shade"></div>
     </div>
-    <a class="scroll-hint" href="#projetos" aria-label="Rolar para projetos"><span></span></a>
+    <div class="hero__ui">
+      <div class="hero__top">
+        <p class="hero__kicker"><span class="dot"></span>${esc(kicker)}</p>
+        <h1 id="hero-h" class="hero__title fit" data-max="84" data-min="40"><span class="ln"><span>${esc(line1)}</span></span> <span class="ln"><em>${esc(line2)}</em></span></h1>
+        <div class="hero__cta">
+          <a class="btn btn--red" href="${esc(W)}"${ext(W)} data-magnet data-hover><span>Chamar no WhatsApp</span><b aria-hidden="true">→</b></a>
+          <a class="btn btn--line" href="#projetos" data-hover><span>Ver projetos</span><b aria-hidden="true">↓</b></a>
+        </div>
+      </div>
+      <p class="hero__brand" aria-hidden="true">BLACKE</p>
+      <div class="hero__meta">
+        <span>${esc(meta[0] || '')}</span>
+        <span class="hero__scroll">Role <i></i></span>
+        <span>${esc(meta[1] || '')}</span>
+      </div>
     </div>
   </section>
 
-  <div class="mq" role="img" aria-label="${esc(bandAria)}">
-    <div class="mq-track" aria-hidden="true">${[0, 1].map(() => `<div class="mq-set">${mqWords.map(w => `<span class="mq-w">${esc(w)}</span><i class="mq-s"></i>`).join('')}</div>`).join('')}</div>
-  </div>
+  <section class="say" aria-label="Quem faz">
+    <p class="say__text">${accent(say)}</p>
+  </section>
 
-  <!-- 01 O QUE EU FAÇO -->${servicos}
-
-  <!-- 02 VITRINE -->${vitrine}
-
-  <!-- 02 COMO EU PENSO -->${pensar}
-
-  <!-- 04 COMO A GENTE COMEÇA -->${modelos}
-
-  <!-- 05 PROCESSO (entrega para o bloco claro) -->${processo}
-
-  <!-- BLOCO CLARO: projetos + números -->
-  <div class="sheet">
-    <section id="projetos" class="projects">
-      <header class="sec-head reveal">
-        <h2>Projetos</h2>
-        <span class="count">${count}</span>
-      </header>
-
-      <div class="list">
-${projects.map(project).join('\n\n')}
+  <section class="work" id="projetos" aria-labelledby="work-h">
+    <div class="work__pin">
+      <div class="work__head">
+        <h2 id="work-h">Projetos</h2>
+        <p class="work__count"><span class="work__now">01</span> / ${pad2(n)}</p>
       </div>
-${sobre}
-${numeros}
-      <div class="section-curtain section-curtain--to-dark" id="curtainDark" aria-hidden="true"></div>
-    </section>
-  </div>
-
-  <!-- 07 NOTAS -->${notas}
-
-  <!-- 08 PERGUNTAS -->${faq}
-
-  <!-- 07 POSICIONAMENTO -->${stance}
-
-  <!-- CONTATO -->
-  <section id="contato" class="contact">
-    <div class="cta__card reveal">
-      <header class="sec-head sec-head--center">
-        <h2>${accentTitle(contact.title)}</h2>
-      </header>
-      <p class="lead">${esc(contact.lead)}</p>
-
-      <div class="socials">
-${socials(contact.links)}
+      <div class="work__track">
+${projects.map(project).join('\n')}
       </div>
+      <div class="work__bar"><i></i></div>
     </div>
+  </section>
+
+  <section class="svc" id="servicos" aria-labelledby="svc-h">
+    <h2 id="svc-h" class="svc__title fit" data-max="150" data-min="56"><span>O que eu</span> <span>faço pra você</span></h2>
+    <ul class="svc__list">
+${services.map((s, i) => `      <li data-hover><a href="${esc(wa(num, 'Olá! Quero saber sobre: ' + flat(s.t) + '.'))}"${ext(W)}><span class="svc__n">${pad2(i + 1)}</span><span class="svc__name">${esc(flat(s.t))}</span><span class="svc__desc">${esc(flat(s.x))}</span><b>→</b></a></li>`).join('\n')}
+    </ul>
+  </section>
+
+  <section class="price" id="precos" aria-labelledby="price-h">
+    <h2 id="price-h" class="price__title fit" data-max="150" data-min="56"><span>Preços e</span> <span>parcerias</span></h2>
+    <div class="stack">
+${prices.map((p, i) => priceCard(p, i, num, i === prices.length - 1)).join('\n')}
+    </div>
+  </section>
+
+  <section class="end" id="contato" aria-labelledby="end-h">
+    <img class="end__ninja" src="assets/logo.png" alt="" aria-hidden="true">
+    <h2 id="end-h" class="end__title fit" data-max="230" data-min="64">${endH}</h2>
+    <ul class="contacts" aria-label="Contatos">
+${contactTiles(links)}
+    </ul>
+    <p class="end__note">${esc(flat(contact.lead) || 'Escolha por onde falar. Quem responde sou eu.')}</p>
   </section>
 </main>
 
-<footer>
-  <span>${esc(c.footer)}</span>
-  <div class="foot__mark" aria-hidden="true"><img src="assets/logo.png" alt=""></div>
+<footer class="foot">
+  <div class="foot__row">
+${footLinks}
+    <a href="privacidade.html" data-hover>Privacidade do Blacke IPTV</a>
+  </div>
+  <p class="foot__copy">${esc(flat(c.footer) || '© 2026 BLACKE')}</p>
 </footer>
+
+<a class="fab" href="${esc(W)}"${ext(W)} aria-label="Chamar no WhatsApp">${ICONS.whatsapp}</a>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="main.js"></script>
 </body>
 </html>
 `;

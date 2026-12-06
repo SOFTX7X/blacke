@@ -243,3 +243,4 @@ body::after { /* film grain over everything */
 
 .svc__title, .price__title, .end__title, .work__head h2 { perspective: 800px; }
 .svc__title .char, .price__title .char, .end__title .char, .work__head h2 .char { display: inline-block; }
+.fab svg { width: 28px; height: 28px; fill: #fff; }

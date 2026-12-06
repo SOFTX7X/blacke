@@ -1,8 +1,8 @@
 {
   "site": {
     "brand": "BLACKE",
-    "title": "BLACKE — @pbhubxx",
-    "description": "BLACKE — criações digitais de @pbhubxx. Projetos e contato."
+    "title": "BLACKE · sites, players e apps feitos do zero",
+    "description": "Portfólio do pbhubxx: Soft Downloader, Assista Player e Blacke IPTV. Sites a partir de R$100, aplicativos e parcerias por anúncio."
   },
   "intro": {
     "line": "@PBHUBXX · PORTFÓLIO"
@@ -15,7 +15,14 @@
       "Projetos que saem do papel."
     ],
     "primary": "Ver projetos",
-    "secondary": "Falar comigo"
+    "secondary": "Falar comigo",
+    "kicker": "@pbhubxx · portfólio 2026",
+    "line1": "Sites, players e apps",
+    "line2": "feitos do zero.",
+    "meta": [
+      "Site a partir de R$100",
+      "Brasil · 2026"
+    ]
   },
   "marquee": [
     "CRIAÇÕES DIGITAIS",
@@ -28,7 +35,7 @@
     {
       "category": "SOFTWARE",
       "name": "SOFT\nDOWNLOADER",
-      "description": "Seu espaço para downloads.",
+      "description": "Cole o link de um vídeo do Instagram, TikTok ou YouTube e baixe no seu aparelho.",
       "status": {
         "label": "Online",
         "type": "live"
@@ -39,7 +46,7 @@
       },
       "link": {
         "url": "https://softdownloader.site/#midias",
-        "label": "Acessar projeto"
+        "label": "Abrir o site"
       },
       "image": "assets/soft-downloader.png",
       "soonLabel": "",
@@ -49,7 +56,7 @@
     {
       "category": "WEBIPTV",
       "name": "ASSISTA PLAYER",
-      "description": "Player de reprodução para a web.",
+      "description": "Filmes, séries e TV ao vivo direto no navegador, sem instalar nada.",
       "status": {
         "label": "Online",
         "type": "live"
@@ -60,7 +67,7 @@
       },
       "link": {
         "url": "https://assista-player.vercel.app/",
-        "label": "Acessar projeto"
+        "label": "Abrir o site"
       },
       "image": "assets/assista-player.png",
       "soonLabel": "",
@@ -70,7 +77,7 @@
     {
       "category": "APLICATIVO",
       "name": "BLACKE  IPTV",
-      "description": "Em modo de otimização.",
+      "description": "Aplicativo para Android com TV ao vivo, filmes e séries da sua lista em um só lugar.",
       "status": {
         "label": "Em breve",
         "type": "soon"
@@ -83,7 +90,7 @@
         "url": "",
         "label": "APK em breve"
       },
-      "image": "assets/uploads/5e03cbf9-ffda-43f5-ae37-6491b229fb0f-4c50f7.webp",
+      "image": "assets/uploads/c1ad1187-70d1-4300-b6c6-71452b69c775-7d71a1.webp",
       "soonLabel": "APK EM PREPARAÇÃO",
       "id": "p1",
       "fit": "contain",
@@ -95,8 +102,8 @@
     }
   ],
   "contact": {
-    "title": "Vamos conversar?",
-    "lead": "Tem um projeto, ideia ou parceria? Me chama.",
+    "title": "Tem uma ideia? *Me chama.*",
+    "lead": "Escolha por onde falar. Quem responde sou eu.",
     "links": [
       {
         "type": "whatsapp",
@@ -117,10 +124,15 @@
         "type": "email",
         "label": "E-mail",
         "value": "blackelavex@gmail.com"
+      },
+      {
+        "type": "github",
+        "label": "GitHub",
+        "value": "https://github.com/SOFTX7X"
       }
     ]
   },
-  "footer": "© 2026 / @pbhubxx",
+  "footer": "© 2026 BLACKE · @pbhubxx",
   "thinking": [
     "Estrutura antes do enfeite",
     "Um clique, sem caça ao tesouro",
@@ -177,27 +189,23 @@
   "services": [
     {
       "t": "Site do zero",
-      "x": "Da página em branco ao domínio no ar: estrutura, design, código e deploy. Sem construtor por trás, sem tema comprado."
+      "x": "Design, código e domínio no ar"
     },
     {
-      "t": "Landing que converte",
-      "x": "Uma página com um objetivo só. Quem abre entende em três segundos o que é e onde clicar."
+      "t": "Página de venda",
+      "x": "Um objetivo: fazer o cliente chamar você"
     },
     {
-      "t": "Player e streaming",
-      "x": "Reprodução na web e em APK: lista, capa, retomada e o player aguentando conexão ruim."
+      "t": "Player e app",
+      "x": "Na web ou no Android, como os meus"
     },
     {
       "t": "Painel de controle",
-      "x": "A tela que você usa pra mexer no conteúdo sem me chamar. Eu entrego o site e a chave dele."
-    },
-    {
-      "t": "Velocidade",
-      "x": "Abrir rápido no celular do interior, no 4G fraco. Aqui isso é requisito, não enfeite."
+      "x": "Você troca textos e fotos sozinho"
     },
     {
       "t": "Manutenção",
-      "x": "Depois do no ar: ajuste, correção e o que você pedir pra mudar. O projeto não morre na entrega."
+      "x": "Depois de publicado, eu sigo ajustando"
     }
   ],
   "models": [
@@ -234,5 +242,38 @@
       "Comecei quebrando coisa que já existia pra entender como funcionava. Hoje eu monto do zero, e o teste continua o mesmo: abro no meu celular, no 4G, e vejo se aguenta.",
       "Trabalho do *Brasil*, em português, e respondo eu mesmo. Não tem equipe nem atendimento no meio."
     ]
-  }
+  },
+  "say": "Eu sou o pbhubxx. Criei sozinho o Soft Downloader, o Assista Player e o Blacke IPTV. *Agora eu faço o seu.*",
+  "prices": [
+    {
+      "kind": "Site",
+      "prefix": "R$",
+      "value": "100",
+      "extra": "",
+      "title": "Site simples",
+      "text": "Uma página bonita, rápida no celular e no ar com o seu link.",
+      "button": "Quero um site",
+      "message": "Olá! Quero um site simples."
+    },
+    {
+      "kind": "Aplicativo",
+      "prefix": "R$",
+      "value": "100",
+      "extra": "–120",
+      "title": "App sob encomenda",
+      "text": "Aplicativo Android do seu jeito. Projeto maior, a gente combina antes.",
+      "button": "Quero um app",
+      "message": "Olá! Quero um aplicativo."
+    },
+    {
+      "kind": "Parceria",
+      "prefix": "",
+      "value": "Anúncio",
+      "extra": "",
+      "title": "Sua marca nos meus projetos",
+      "text": "Banner na tela inicial dos meus sites e apps, sem pop-up. Valor a combinar.",
+      "button": "Propor parceria",
+      "message": "Olá! Quero falar sobre parceria por anúncio."
+    }
+  ]
 }
