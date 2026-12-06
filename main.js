@@ -19,7 +19,13 @@ const fitTitles = () => {
 };
 fitTitles();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitTitles(); window.ScrollTrigger && ScrollTrigger.refresh(); });
-let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { fitTitles(); window.ScrollTrigger && ScrollTrigger.refresh(); }, 150); });
+/* phones: the address bar showing/hiding changes only the height; ignore that, act on real width changes */
+let fitT, lastW = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === lastW) return;
+  lastW = innerWidth;
+  clearTimeout(fitT); fitT = setTimeout(() => { fitTitles(); window.ScrollTrigger && ScrollTrigger.refresh(); }, 150);
+});
 
 (() => {
   const root = document.documentElement;
@@ -33,6 +39,7 @@ let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeo
     return;
   }
   gsap.registerPlugin(ScrollTrigger, SplitText);
+  ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load' });
   const fine = matchMedia('(pointer: fine)').matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -167,12 +174,19 @@ let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeo
 
   // ---------- top bar: hides going down, comes back going up
   const top = $('.top');
+  /* hides after a real run down, comes back after a real run up: no flicker from small finger moves */
+  let anchorY = 0, hidden = false;
   ScrollTrigger.create({
     start: 0, end: 'max',
     onUpdate: st => {
       if (root.classList.contains('menu-open')) return;
-      top.classList.toggle('is-hidden', st.direction === 1 && st.scroll() > 200);
-      top.classList.toggle('is-solid', st.scroll() > innerHeight * .8);
+      const y = st.scroll();
+      top.classList.toggle('is-solid', y > innerHeight * .8);
+      if (y < 200) { if (hidden) { hidden = false; top.classList.remove('is-hidden'); } anchorY = y; return; }
+      const d = y - anchorY;
+      if (!hidden && d > 80) { hidden = true; top.classList.add('is-hidden'); anchorY = y; }
+      else if (hidden && d < -80) { hidden = false; top.classList.remove('is-hidden'); anchorY = y; }
+      else if ((hidden && d > 0) || (!hidden && d < 0)) anchorY = y;
     }
   });
 
