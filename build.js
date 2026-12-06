@@ -7,6 +7,9 @@
   Arquivos fixos do site: site.css, main.js, vendor/, video/, assets/.
 */
 
+/* muda a cada publicação para o navegador baixar o estilo e o script novos */
+const ASSET_V = '20261206-2';
+
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const safeUrl = u => { const s = String(u || '').trim(); return /^(https?:\/\/|mailto:|tel:)/i.test(s) ? s : ''; };
 const safeAsset = p => { const s = String(p || '').trim(); return /^assets\/[A-Za-z0-9_\-./]+$/.test(s) && !s.includes('..') ? s : ''; };
@@ -140,7 +143,7 @@ function build(c) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=${ASSET_V}">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -203,14 +206,7 @@ ${menuLinks}
   </section>
 
   <section class="say" aria-label="Quem faz">
-    <div class="say__in">
-      <aside class="say__side">
-        <img src="assets/logo-red.png" alt="" width="120" height="91">
-        <p class="say__k">Quem faz</p>
-        <p class="say__h">@pbhubxx</p>
-      </aside>
-      <p class="say__text">${accent(say)}</p>
-    </div>
+    <p class="say__text">${accent(say)}</p>
   </section>
 
   <section class="work" id="projetos" aria-labelledby="work-h">
@@ -264,7 +260,7 @@ ${footLinks}
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/SplitText.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="main.js"></script>
+<script src="main.js?v=${ASSET_V}"></script>
 </body>
 </html>
 `;
