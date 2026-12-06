@@ -203,7 +203,14 @@ ${menuLinks}
   </section>
 
   <section class="say" aria-label="Quem faz">
-    <p class="say__text">${accent(say)}</p>
+    <div class="say__in">
+      <aside class="say__side">
+        <img src="assets/logo-red.png" alt="" width="120" height="91">
+        <p class="say__k">Quem faz</p>
+        <p class="say__h">@pbhubxx</p>
+      </aside>
+      <p class="say__text">${accent(say)}</p>
+    </div>
   </section>
 
   <section class="work" id="projetos" aria-labelledby="work-h">
