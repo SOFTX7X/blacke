@@ -233,7 +233,7 @@ body::after { /* film grain over everything */
   .fab { display: grid; }
   .foot { padding-bottom: 96px; }
   .contacts { gap: 10px; }
-  .ct { width: calc((100vw - 2 * var(--pad) - 20px) / 3); height: 104px; max-width: 120px; }
+  .ct { width: calc((100vw - 2 * var(--pad) - 10px) / 2); max-width: 170px; height: 110px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -124,11 +124,6 @@
         "type": "email",
         "label": "E-mail",
         "value": "blackelavex@gmail.com"
-      },
-      {
-        "type": "github",
-        "label": "GitHub",
-        "value": "https://github.com/SOFTX7X"
       }
     ]
   },
@@ -188,24 +183,16 @@
   "stance": "Não basta parecer pronto. Tem que abrir rápido, funcionar no celular e fazer sentido pra quem nunca viu.",
   "services": [
     {
-      "t": "Site do zero",
-      "x": "Design, código e domínio no ar"
+      "t": "Sites",
+      "x": "Site simples a partir de R$100"
     },
     {
-      "t": "Página de venda",
-      "x": "Um objetivo: fazer o cliente chamar você"
+      "t": "Aplicativos",
+      "x": "App Android de R$100 a R$120"
     },
     {
-      "t": "Player e app",
-      "x": "Na web ou no Android, como os meus"
-    },
-    {
-      "t": "Painel de controle",
-      "x": "Você troca textos e fotos sozinho"
-    },
-    {
-      "t": "Manutenção",
-      "x": "Depois de publicado, eu sigo ajustando"
+      "t": "Players de vídeo",
+      "x": "Na web e no app, como o Assista Player e o Blacke IPTV"
     }
   ],
   "models": [
