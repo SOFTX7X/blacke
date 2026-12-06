@@ -1,4 +1,26 @@
 /* BLACKE v2: loader, smooth scroll, hero video, horizontal projects, stacked prices, cursor, menu. */
+/* titles: one line when it fits, otherwise one line per part, never broken mid-way */
+const fitTitles = () => {
+  document.querySelectorAll('.fit').forEach(el => {
+    const max = +el.dataset.max || 120, min = +el.dataset.min || 40;
+    const par = el.parentElement, cs = getComputedStyle(par);
+    const avail = par.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const natural = () => { el.style.width = 'max-content'; const w = el.getBoundingClientRect().width; el.style.width = ''; return w; };
+    el.classList.remove('is-stacked');
+    el.style.fontSize = max + 'px';
+    let size = Math.min(max, max * avail / natural());
+    if (size < min) {
+      el.classList.add('is-stacked');
+      el.style.fontSize = max + 'px';
+      size = Math.min(max, max * avail / natural());
+    }
+    el.style.fontSize = Math.floor(size * 0.98) + 'px';
+  });
+};
+fitTitles();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fitTitles(); window.ScrollTrigger && ScrollTrigger.refresh(); });
+let fitT; addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { fitTitles(); window.ScrollTrigger && ScrollTrigger.refresh(); }, 150); });
+
 (() => {
   const root = document.documentElement;
   const loader = document.querySelector('.loader');
@@ -28,13 +50,13 @@
 
   // ---------- splits
   const brand = new SplitText('.hero__brand', { type: 'chars' });
-  const title = new SplitText('.hero__title', { type: 'lines', mask: 'lines' });
+  const titleParts = $$('.hero__title .ln > *');
   const say = new SplitText('.say__text', { type: 'words', wordsClass: 'word' });
-  const bigTitles = $$('.svc__title span, .price__title, .end__title span, .work__head h2').map(el => new SplitText(el, { type: 'words,chars' }));
+  const bigTitles = $$('.svc__title > span, .price__title > span, .end__title > span, .work__head h2').map(el => new SplitText(el, { type: 'words,chars' }));
 
   // ---------- intro (loader -> wipe -> hero)
   gsap.set(brand.chars, { yPercent: 105 });
-  gsap.set(title.lines, { yPercent: 110 });
+  gsap.set(titleParts, { yPercent: 110 });
   gsap.set(['.hero__kicker', '.hero__cta', '.hero__meta', '.top'], { autoAlpha: 0, y: 24 });
   gsap.set('.hero__media', { scale: 1.25 });
 
@@ -53,7 +75,7 @@
     .set(wipe, { display: 'none' })
     .to('.hero__media', { scale: 1, duration: 2, ease: 'expo.out' }, '<-.3')
     .to(brand.chars, { yPercent: 0, duration: 1.4, stagger: { each: .07, from: 'center' }, ease: 'expo.out' }, '<.1')
-    .to(title.lines, { yPercent: 0, duration: 1.2, stagger: .12, ease: 'expo.out' }, '<.2')
+    .to(titleParts, { yPercent: 0, duration: 1.2, stagger: .12, ease: 'expo.out' }, '<.2')
     .to(['.top', '.hero__kicker', '.hero__cta', '.hero__meta'], { autoAlpha: 1, y: 0, duration: 1, stagger: .1, ease: 'expo.out' }, '<.2')
     .add(() => { lenis && lenis.start(); ScrollTrigger.refresh(); });
 
@@ -140,7 +162,7 @@
 
   // ---------- end
   gsap.fromTo('.end__ninja', { scale: .6, rotate: -25 }, { scale: 1.15, rotate: 8, ease: 'none', scrollTrigger: { trigger: '.end', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.from('.badge', { scale: 0, rotate: -180, duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.badge', start: 'top 90%' } });
+  gsap.from('.contacts li', { y: 60, scale: .6, rotate: i => (i - 2) * 8, autoAlpha: 0, duration: 1.1, stagger: .08, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.contacts', start: 'top 92%' } });
   gsap.from('.end__note', { y: 30, autoAlpha: 0, duration: 1, scrollTrigger: { trigger: '.end__note', start: 'top 95%' } });
 
   // ---------- top bar: hides going down, comes back going up
@@ -216,7 +238,7 @@
 
   // click burst on any button
   document.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.btn, .badge, .top__wa, .top__menu');
+    const b = e.target.closest('.btn, .ct, .top__wa, .top__menu');
     if (!b) return;
     for (let i = 0; i < 8; i++) {
       const s = document.createElement('i');
