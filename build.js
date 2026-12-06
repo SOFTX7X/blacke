@@ -67,7 +67,7 @@ function project(p) {
   const tag = flat(p.tag || '') || (live ? ('No ar' + (/teste/i.test((p.progress && p.progress.note) || '') ? ' · em teste' : '')) : (st.label || 'Em breve'));
   const url = safeUrl(p.link && p.link.url);
   const img = safeAsset(p.image);
-  const shot = img ? `<img src="${esc(img)}" alt="${esc('Tela do ' + name)}">` : `<img src="assets/logo.png" alt="" style="width:40%;margin:12% auto">`;
+  const shot = img ? `<img src="${esc(img)}" alt="${esc('Tela do ' + name)}">` : `<img src="assets/logo-red.png" alt="" style="width:40%;margin:12% auto">`;
   const label = (p.link && p.link.label) || (url ? 'Abrir o site' : 'Em breve');
   return `        <article class="proj" data-cursor="${url ? 'Abrir' : 'Em breve'}">
           <p class="proj__big" aria-hidden="true">${esc(big)}</p>
@@ -136,7 +136,7 @@ function build(c) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="video/hero-poster.jpg">
 <meta name="theme-color" content="#08080a">
-<link rel="icon" href="assets/logo.png" type="image/png">
+<link rel="icon" href="assets/logo-red.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -147,7 +147,7 @@ function build(c) {
 <!-- Gerado pelo build.js a partir do content.json. Não edite este arquivo à mão: use o painel. -->
 
 <div class="loader" aria-hidden="true">
-  <img class="loader__logo" src="assets/logo.png" alt="">
+  <img class="loader__logo" src="assets/logo-red.png" alt="">
   <p class="loader__count"><span>000</span></p>
   <p class="loader__word">BLACKE</p>
   <div class="loader__bar"></div>
@@ -156,7 +156,7 @@ function build(c) {
 <div class="cur" aria-hidden="true"><div class="cur__dot"></div><div class="cur__ring"><span class="cur__txt"></span></div></div>
 
 <header class="top">
-  <a class="top__logo" href="#inicio" data-hover><img src="assets/logo.png" alt="" width="40" height="30"><span>BLACKE</span></a>
+  <a class="top__logo" href="#inicio" data-hover><img src="assets/logo-red.png" alt="" width="40" height="30"><span>BLACKE</span></a>
   <div class="top__right">
     <a class="top__wa" href="${esc(W)}"${ext(W)} data-hover>WhatsApp</a>
     <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu" data-hover><span class="top__menu-t">Menu</span><span class="top__burger"><i></i><i></i></span></button>
